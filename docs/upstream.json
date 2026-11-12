@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/slopus/happy",
+  "commit": "fba6d9b339ed57baa563082828ab3746d28f0b5d",
+  "inspectedAt": "2026-11-13",
+  "paths": [
+    "packages/happy-android/crypto/src/main/kotlin/com/slopus/happy/crypto/AccountEncryption.kt",
+    "packages/happy-android/crypto/src/main/kotlin/com/slopus/happy/crypto/Bundles.kt",
+    "packages/happy-android/crypto/src/main/kotlin/com/slopus/happy/crypto/KeyDerivation.kt",
+    "packages/happy-android/crypto/src/main/kotlin/com/slopus/happy/crypto/Sodium.kt",
+    "packages/happy-android/app/src/main/kotlin/com/slopus/happy/auth/AuthApi.kt",
+    "packages/happy-android/app/src/main/kotlin/com/slopus/happy/sync/SyncApi.kt",
+    "packages/happy-android/app/src/main/kotlin/com/slopus/happy/sync/MessageSender.kt",
+    "packages/happy-android/app/src/main/kotlin/com/slopus/happy/sync/RpcClient.kt"
+  ]
+}
