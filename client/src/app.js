@@ -110,6 +110,13 @@ $('pair').onclick = async () => {
 $('cancel-pair').onclick = () => { generation++; stopPairing(); client?.close(); };
 $('logout').onclick = reset; $('refresh').onclick = () => demo ? notice('离线演示不连接服务器。') : refresh();
 $('back').onclick = () => $('workspace').classList.remove('chat-open');
+$('draft').addEventListener('keydown', event => {
+  if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229 || event.repeat) return;
+  if ((event.ctrlKey || event.metaKey) && !$('send').disabled) {
+    event.preventDefault();
+    $('composer').requestSubmit();
+  }
+});
 $('composer').onsubmit = async event => {
   event.preventDefault(); notice(); if (!selected) return;
   const id = selected.id, text = $('draft').value.trim(), g = generation;

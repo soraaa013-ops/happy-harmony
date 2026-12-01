@@ -8919,6 +8919,13 @@ ${JSON.stringify(req.arguments || req, null, 2)}`));
   $("logout").onclick = reset;
   $("refresh").onclick = () => demo ? notice("\u79BB\u7EBF\u6F14\u793A\u4E0D\u8FDE\u63A5\u670D\u52A1\u5668\u3002") : refresh();
   $("back").onclick = () => $("workspace").classList.remove("chat-open");
+  $("draft").addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing || event.keyCode === 229 || event.repeat) return;
+    if ((event.ctrlKey || event.metaKey) && !$("send").disabled) {
+      event.preventDefault();
+      $("composer").requestSubmit();
+    }
+  });
   $("composer").onsubmit = async (event) => {
     event.preventDefault();
     notice();
