@@ -20,7 +20,10 @@ for (const language of languages) {
       if(path==='/v0/messaging/channels')return send({channels:[{channel:dm,read:{unread:4}}]});
       if(path==='/v0/messaging/channels/browse')return route.fulfill({status:403,json:{error:'forbidden'},headers:{'access-control-allow-origin':'*'}});
       if(path==='/v0/agents/a/bootstrap')return send({agent});
-      if(path==='/v0/agents/a/messages')return send({runs:[{id:'r',messages:[{id:'m',role:'user',createdAt:1,content:[{type:'text',text:'删除消息'}]}]}]});
+      if(path==='/v0/agents/a/messages')return send({runs:[{id:'r',messages:[
+        {id:'m',role:'user',createdAt:1,content:[{type:'text',text:'删除消息'}]},
+        {id:'reply',role:'agent',createdAt:2,content:[{type:'text',text:'原始回复'}]}
+      ]}]});
       if(path.includes('/v0/messaging/') && path.endsWith('/messages'))return send({messages:[]});
       if(path.includes('/v0/messaging/') && path.endsWith('/members'))return send({members:[]});
       if(path==='/v0/messaging/channels/dm')return send({channel:dm});
@@ -47,7 +50,9 @@ for (const language of languages) {
     await expect(channel.getByLabel(l('频道名称'),{exact:true})).toBeVisible();await fits();
     await page.evaluate(()=>window.happyGoBack());await page.evaluate(()=>window.happyGoBack());
     await hub.getByRole('button',{name:'删除消息',exact:true}).click();
-    await expect(hub.locator('.agent-messages .message')).toContainText('删除消息');
+    await expect(hub.locator('.agent-messages .message.user')).toContainText('删除消息');
+    await expect(hub.locator('.agent-messages .generated-label')).toHaveText(l('AI 生成'));
+    await expect(hub.locator('.agent-messages .message.agent')).toContainText('原始回复');
     await expect(hub.getByPlaceholder(l('发送消息…'))).toBeVisible();
     await hub.getByRole('button',{name:l('模型与权限'),exact:true}).click();
     await expect(hub.getByLabel(l('权限模式'))).toBeVisible();await fits();

@@ -55,14 +55,22 @@ test('手机扫描服务器 CLI 配对码后，通过 Codex 创建文件', async
     await page.setViewportSize({ width: 390, height: 844 });
     // Inject the result at the same boundary as Huawei Scan Kit on the phone.
     await page.addInitScript(url => {
-      let account;
+      let account, scanResult;
       window.HarmonyRandom = {
         eraseDeviceData() {},
         saveAccount(server,secret) {account={server,secret};return true;},
         loadServer() {return account?.server || '';},
         loadAccount(server) {return account?.server===server ? account.secret : '';},
-        scanTerminal() {
-          window.dispatchEvent(new CustomEvent('harmony-scan', { detail: { url } }));
+        scanTerminal(id) {
+          scanResult = { id, url };
+          window.dispatchEvent(new CustomEvent('harmony-scan', { detail: { id } }));
+          return true;
+        },
+        takeScanResult(id) {
+          if (scanResult?.id !== id) return '';
+          const result = scanResult;
+          scanResult = null;
+          return JSON.stringify({ url: result.url });
         }
       };
     }, url);

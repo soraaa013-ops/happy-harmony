@@ -21,6 +21,8 @@ test('公开隐私 HTML 与客户端共用披露、正确转义发行信息、�
   assert.ok(output.includes('A &amp; B &lt;QA&gt;'));assert.ok(output.includes('&lt;script&gt;reject()&lt;/script&gt;'));
   assert.ok(output.includes('href="mailto:rights%2Bsupport@publisher.dev"'));
   assert.doesNotMatch(output,/<script|<iframe|<img|RevenueCat|验单服务/);
+  assert.doesNotMatch(output,/beian\.miit/);
+  assert.match(renderPrivacyPage({...sample,HAPPY_HARMONY_APP_FILING_NUMBER:'京ICP备00000000号-1A'}),/京ICP备00000000号-1A<br><a href="https:\/\/beian\.miit\.gov\.cn\/"/);
   assert.match(renderPrivacyPage({...sample,HAPPY_HARMONY_REVENUECAT_WEB_KEY:'rcb_123'}),/RevenueCat/);
   assert.match(renderPrivacyPage({...sample,HAPPY_HARMONY_IAP_PRODUCT_ID:'monthly',HAPPY_HARMONY_IAP_VERIFIER_ORIGIN:'https://billing.publisher.dev'}),/billing\.publisher\.dev 的验单服务/);
   assert.throws(()=>renderPrivacyPage({...sample,HAPPY_HARMONY_SUPPORT_URL:''}),/SUPPORT_URL/);

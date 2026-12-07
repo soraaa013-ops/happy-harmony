@@ -109,7 +109,9 @@ test('跨页动态保留作品最新项，已归档的会话隐藏，团队消�
     if(path==='/v0/search')return ok({results:[{type:'message',agentId:'hidden',snippet:'隐藏搜索结果'}]});
     if(path==='/v0/agents/a1/bootstrap')return ok({agent,pending:[]});
     if(path==='/v0/agents/a1/messages')return ok({runs:[{id:'r',messages:[msg(1,'自己写的','self'),msg(2,'另一侧的消息','known'),
-      msg(3,'延迟名字的消息','other'),msg(4,'未提供身份消息'),msg(5,'未公开名字的消息','missing')]}]});
+      msg(3,'延迟名字的消息','other'),msg(4,'未提供身份消息'),msg(5,'未公开名字的消息','missing'),
+      {id:'model',role:'assistant',createdAt:6,content:[{type:'text',text:'模型回复'},{type:'tool_call',text:'工具结果'}]},
+      {id:'service',role:'service',createdAt:7,content:[{type:'text',text:'状态'}]}]}]});
     if(path==='/v0/users/known/photo')return route.fulfill({
       contentType:'image/png',headers:{'access-control-allow-origin':'*'},
       body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aP3YAAAAASUVORK5CYII=','base64')});
@@ -137,9 +139,17 @@ test('跨页动态保留作品最新项，已归档的会话隐藏，团队消�
   await hub.getByLabel('搜索会话、消息、文件或文稿').fill('hidden');
   await open('搜索服务器');
   await expect(hub.getByText('没有匹配结果')).toBeVisible();
+  await page.evaluate(()=>{window.HarmonyRandom.shareText=text=>{window.sharedText=text;};});
   await open('团队开发');
   const messages=hub.locator('.agent-messages');
   await expect(messages.locator('.message.user')).toHaveCount(2);
+  const assistant=messages.locator('.message').filter({hasText:'模型回复'});
+  await expect(assistant.locator('.generated-label')).toBeVisible();
+  await expect(messages.locator('.generated-label')).toHaveCount(1);
+  await assistant.locator('.message-actions summary').click();
+  await assistant.getByRole('button',{name:'分享消息'}).click();
+  expect(await page.evaluate(()=>window.sharedText)).toBe('AI 生成\n模型回复\n工具结果');
+  await assistant.locator('.message-actions summary').click();
   const teammate=messages.locator('.message.teammate').filter({hasText:'另一侧的消息'});
   await expect(teammate.locator('small').first()).toHaveText('小林');
   await expect(teammate.locator('.agent-person-face img')).toHaveAttribute('src',/^data:image\/png;base64,/);

@@ -1,5 +1,14 @@
 import { t } from './locale.js';
-export function messageActions(text, raw, timestamp) {
+export function generatedLabel() {
+  const label = document.createElement('span');
+  label.className = 'generated-label';
+  label.textContent = t('AI 生成');
+  return label;
+}
+export function shareBody(parts) {
+  return parts.map(({text, generated}) => generated ? t('AI 生成') + '\n' + text : text).join('\n');
+}
+export function messageActions(text, raw, timestamp, shareText = text) {
   const actions=document.createElement('details');
   actions.className='message-actions';
   const label=document.createElement('summary'); label.textContent=t('消息详情'); actions.append(label);
@@ -17,8 +26,8 @@ export function messageActions(text, raw, timestamp) {
     const share=document.createElement('button'); share.type='button'; share.textContent=t('分享消息');
     share.onclick=async()=>{
       try {
-        if (window.HarmonyRandom?.shareText) window.HarmonyRandom.shareText(text);
-        else await navigator.share({text});
+        if (window.HarmonyRandom?.shareText) window.HarmonyRandom.shareText(shareText);
+        else await navigator.share({text:shareText});
       } catch(e) {if(e.name!=='AbortError')share.textContent=t('分享失败');}
     };
     actions.append(share);

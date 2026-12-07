@@ -1,6 +1,8 @@
-# Happy Harmony 0.4.1 发行
+# Happy Harmony 0.4.2 发行
 
-当前交付是可用来签名、测试和送审的发行候选版本。公开发行资料尚未提供，服务器未连接鸿蒙手机，当前包使用免费配置。本轮沿用包名 `org.happyharmony.demo`，构建号为 1000004。正式分发时，签名材料与发行方名下的应用包名需一致。
+当前交付是可用来签名、测试和送审的发行候选版本。公开发行资料尚未提供，服务器未连接鸿蒙手机，当前包使用免费配置。本轮沿用包名 `org.happyharmony.demo`，构建号为 1000005。正式分发时，签名材料与发行方名下的应用包名需一致。
+
+本次候选的实机验收、真实发行资料和后台办理步骤见[12 月上架交接](release-week.md)。
 
 ## 在开发服务器复验
 
@@ -34,7 +36,7 @@ npm run privacy:page
 npm run store:assets
 ```
 
-`artifacts/store/privacy.html` 为有真实发行资料时生成的静态页面。`artifacts/store/` 内还有应用图标和两套纵向截图。图片使用内置客户端及演示数据。运营主体、公开网址、真实联系方式、审核测试材料和本次分发所需资质由发行方在 AGC 填写。[政策发布](privacy-publishing.md) · [商店文案与审核体验](store-listing.md) · [华为发布说明](https://developer.huawei.com/consumer/cn/app/submit/)
+`artifacts/store/privacy.html` 为有真实发行资料时生成的静态页面。`artifacts/store/` 内还有应用图标、手机竖屏截图和平板横屏截图。可校验的商店素材包为 `artifacts/happy-harmony-store-kit.zip`。图片使用内置客户端及演示数据。运营主体、公开网址、真实联系方式、审核测试材料和本次分发所需资质由发行方在 AGC 填写。[政策发布](privacy-publishing.md) · [商店文案与审核体验](store-listing.md) · [华为发布说明](https://developer.huawei.com/consumer/cn/app/submit/)
 
 ## 签名、验收与提交
 

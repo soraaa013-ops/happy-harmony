@@ -35,6 +35,7 @@ h1 { font-family: Georgia, "Songti SC", "Noto Serif CJK SC", serif; font-weight:
 #device-settings input[type=checkbox] { width:auto; }
 #device-settings select { margin-inline-start:8px; }
 .message pre,.message .markdown { font-size:var(--message-size,14px); line-height:1.6; }
+.generated-label { display:block; color:var(--subtle); font-size:12px; line-height:1.5; margin-bottom:2px; }
 .message-actions { border:0; padding-top:0; margin:8px 0 0; }
 .message-actions summary { font-size:11px; }
 .message-actions time { display:block; font-size:12px; margin-top:6px; }

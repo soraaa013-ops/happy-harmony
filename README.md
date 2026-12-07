@@ -2,9 +2,9 @@
 
 用鸿蒙手机连接服务器上的 Happy Codex，在手机上查看开发会话、发送任务、审批工具请求和停止当前任务。应用使用 ArkUI 和随包分发的 ArkWeb 客户端，支持经典 Happy relay 和新版 Happy Agent 直连。
 
-**0.4.1 开源发行候选版** · HarmonyOS API 12+ · MIT · 独立社区项目。已在服务器实测从 Happy CLI 二维码连接真实 Codex 并写入文件。当前真机安装使用 DevEco Studio 自动签名；鸿蒙实机验收与 AppGallery 发布仍待完成。
+**0.4.2 开源发行候选版** · HarmonyOS API 12+ · MIT · 独立社区项目。已在服务器实测从 Happy CLI 二维码连接真实 Codex 并写入文件。当前真机安装使用 DevEco Studio 自动签名；鸿蒙实机验收与 AppGallery 发布仍待完成。
 
-[项目手册](docs/project-guide.md) · [真机安装](docs/device-demo.md) · [完整功能与差距](docs/mobile-parity.md) · [验证记录](docs/validation.md) · [如何贡献](CONTRIBUTING.md)
+[12 月发布交接](docs/release-week.md) · [项目手册](docs/project-guide.md) · [真机安装](docs/device-demo.md) · [完整功能与差距](docs/mobile-parity.md) · [验证记录](docs/validation.md) · [如何贡献](CONTRIBUTING.md)
 
 <p>
   <img src="tests/ui/mobile-shell.spec.js-snapshots/welcome-computer-linux.png" alt="欢迎页的电脑配对入口" width="210">

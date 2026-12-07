@@ -4,13 +4,13 @@ import {randomUUID} from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {publisherSettings} from './publisher.mjs';
 import {billingSettings} from './billing-settings.mjs';
-import {privacyDisclosure,policyVersion} from '../client/src/privacy-policy.js';
+import {privacyDisclosure,policyVersion,filingLookupUrl} from '../client/src/privacy-policy.js';
 
 const entities={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
 const html=text=>text.replace(/[&<>"']/g,c=>entities[c]);
 
 export function renderPrivacyPage(env,addendum='') {
-  const {HAPPY_HARMONY_PUBLISHER_NAME:name,HAPPY_HARMONY_PRIVACY_URL:canonical,HAPPY_HARMONY_SUPPORT_URL:support}=publisherSettings(env,true);
+  const {HAPPY_HARMONY_PUBLISHER_NAME:name,HAPPY_HARMONY_PRIVACY_URL:canonical,HAPPY_HARMONY_SUPPORT_URL:support,HAPPY_HARMONY_APP_FILING_NUMBER:filing}=publisherSettings(env,true);
   const {iapOrigin,billingKey}=billingSettings(env);
   const {introduction,sections}=privacyDisclosure({name,iapVerifier:iapOrigin,usesWebBilling:!!billingKey});
   const email=support.startsWith('mailto:');
@@ -28,6 +28,7 @@ export function renderPrivacyPage(env,addendum='') {
 <h1>Happy Harmony 隐私声明</h1>
 <time datetime="${policyVersion}">客户端数据说明更新于 ${policyVersion}</time>
 <p>${html(introduction)}</p>
+${filing?'<p>APP 备案号 '+html(filing)+'<br><a href="'+filingLookupUrl+'">工信部备案查询</a></p>':''}
 ${sections.map(({heading,text})=>'<section><h2>'+html(heading)+'</h2><p>'+html(text)+'</p></section>').join('\n')}
 ${supplement}<section><h2>运营者联系渠道</h2><address>${html(name)}<br><a href="${html(link)}">${html(contact)}</a></address>
 <p>申请查阅、修正、删除数据或注销账户，请通过上述渠道联系运营者。</p></section>

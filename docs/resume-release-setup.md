@@ -74,13 +74,14 @@
 
 ### 5. 生成发行包
 
-本机签名流程使用 Linux、Python 3.9 或更高版本、OpenSSL 3、JDK 的 keytool 和华为命令行工具。在服务器项目目录设置发行主体、公开隐私政策和用户支持地址。值由实际运营方提供。
+本机签名流程使用 Linux、Python 3.9 或更高版本、OpenSSL 3、JDK 的 keytool 和华为命令行工具。中国大陆发行时，将[配置样本](publisher.env.example)复制到签名机的 `.release/publisher.env`，填写实际运营者全称、已公开的隐私政策地址、用户支持渠道及获批的 APP 备案编号，地区保留 `CN`。确认文件由本人维护后，在同一个终端加载配置并签名。
 
 ```bash
-export HAPPY_HARMONY_PUBLISHER_NAME='实际运营主体'
-export HAPPY_HARMONY_PRIVACY_URL='运营方已发布的 HTTPS 隐私政策地址'
-export HAPPY_HARMONY_SUPPORT_URL='运营方实际维护的 HTTPS 支持页面或 mailto 邮箱'
+set -a
+. ./.release/publisher.env
+set +a
 npm ci
+npm run check:public-pages
 npm run sign:release -- --check
 npm run sign:release
 ```

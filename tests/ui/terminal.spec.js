@@ -121,3 +121,70 @@ test('过期终端码留在配对页，重扫复用已安全保存的身份',asy
   expect(identities).toHaveLength(2);
   expect(identities[1]).toBe(identities[0]);
 });
+
+test('原生扫码通知丢失仍能取回结果并继续终端授权',async({page})=>{
+  const key=nacl.box.keyPair(),url='happy://terminal?'+b64url(key.publicKey);
+  let approvals=0;
+  await page.addInitScript(url=>{
+    let result;
+    window.HarmonyRandom={
+      scanTerminal(id){
+        result={id,value:JSON.stringify({url})};
+        return true;
+      },
+      takeScanResult(id){
+        if(result?.id!==id)return '';
+        const value=result.value;result=null;return value;
+      },
+      saveAccount:()=>true
+    };
+  },url);
+  await page.route('https://api.cluster-fluster.com/**',route=>{
+    const path=new URL(route.request().url()).pathname;
+    if(path==='/v1/auth')return route.fulfill({json:{token:'scan-test'}});
+    if(path==='/v1/auth/request/status')return route.fulfill({json:{status:'pending',supportsV2:true}});
+    if(path==='/v1/auth/response'){approvals++;return route.fulfill({json:{success:true}});}
+    if(path==='/v1/account/settings')return route.fulfill({json:{settings:null,settingsVersion:0}});
+    return route.fulfill({json:{sessions:[],hasNext:false}});
+  });
+  await page.routeWebSocket('wss://api.cluster-fluster.com/**',()=>{});
+  await page.goto('/');await page.locator('#start-scan').click();
+  await expect(page.locator('#workspace')).toBeVisible();
+  expect(approvals).toBe(1);
+});
+
+test('扫码等待超时能再次打开；旧结果不能完成新一轮扫码',async({page})=>{
+  await page.clock.install();
+  await page.addInitScript(()=>{
+    let active;
+    window.scanIds=[];window.scanValues={};
+    window.HarmonyRandom={
+      scanTerminal(id){
+        if(active)return false;
+        active=id;window.scanIds.push(id);return true;
+      },
+      abandonScan(id){if(id===active)active=null;},
+      takeScanResult(id){
+        const result=window.scanValues[id] || '';delete window.scanValues[id];return result;
+      }
+    };
+  });
+  await page.goto('/');await page.locator('#start-scan').click();
+  await page.clock.fastForward(301000);
+  await expect(page.locator('#notice')).toHaveText('请求失败，请重试。');
+  await page.locator('#scan-terminal').click();
+  const ids=await page.evaluate(()=>{
+    const [old,current]=window.scanIds;
+    window.scanValues[old]=JSON.stringify({url:'old'});
+    window.dispatchEvent(new CustomEvent('harmony-scan',{detail:{id:old}}));
+    return [old,current];
+  });
+  expect(ids[0]).toMatch(/^[A-Za-z0-9_-]{16}$/);expect(ids[1]).not.toBe(ids[0]);
+  await expect(page.locator('#login')).toHaveJSProperty('inert',true);
+  await page.evaluate(()=>{
+    const id=window.scanIds[1];window.scanValues[id]=JSON.stringify({error:'已取消扫码'});
+    window.dispatchEvent(new CustomEvent('harmony-scan',{detail:{id}}));
+  });
+  await expect(page.locator('#notice')).toHaveText('已取消扫码');
+  await expect(page.locator('#login')).toHaveJSProperty('inert',false);
+});

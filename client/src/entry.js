@@ -1,10 +1,11 @@
 import { mountLanguage, t } from './locale.js';
-import { appendPrivacyInformation, consentKey, consentReceipt, eraseBrowserStorage, eraseKey, publisher } from './privacy.js';
+import { appendFilingInformation, appendPrivacyInformation, consentKey, consentReceipt, eraseBrowserStorage, eraseKey, publisher } from './privacy.js';
 
 import { focusHeading } from './accessibility.js';
 
 const app=document.querySelector('.app');
 const gate=document.getElementById('privacy-start');
+appendFilingInformation(document.querySelector('#welcome-screen .start-controls'));
 const title=gate.querySelector('h1'), intro=gate.querySelector('p'), body=gate.querySelector('.privacy-start-body');
 const actions=gate.querySelector('.privacy-start-actions');
 const status=gate.querySelector('[role=status]');

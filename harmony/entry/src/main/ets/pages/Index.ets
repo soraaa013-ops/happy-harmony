@@ -1,3 +1,4 @@
+import { TerminalScan } from './TerminalScan';
 import { channelFileExport } from './ChannelFileExport';
 import { privacyChoice } from '../entryability/PrivacyChoice';
 import { liveResources } from './LiveResources';
@@ -32,20 +33,20 @@ class MobileBridge {
   private onEraseFailure: () => void;
   private alertResult: (enabled: boolean) => void;
   private context: () => common.UIAbilityContext;
-  private openScanner: () => void;
+  private scanner: TerminalScan;
   private openPage: (page: string) => Promise<void>;
 
   private agent: (id: string, data: string) => void;
 
   private exportFile: (name: string, content: string) => void;
 
-  constructor(openScanner: () => void, openPage: (page: string) => Promise<void>, exportFile: (name: string, content: string) => void, agent: (id: string, data: string) => void, context: () => common.UIAbilityContext, alertResult: (enabled: boolean) => void, onEraseFailure: () => void) {
+  constructor(scanner: TerminalScan, openPage: (page: string) => Promise<void>, exportFile: (name: string, content: string) => void, agent: (id: string, data: string) => void, context: () => common.UIAbilityContext, alertResult: (enabled: boolean) => void, onEraseFailure: () => void) {
     this.onEraseFailure = onEraseFailure;
     this.alertResult = alertResult;
     this.context = context;
     this.agent = agent;
     this.exportFile = exportFile;
-    this.openScanner = openScanner;
+    this.scanner = scanner;
     this.openPage = openPage;
   }
 
@@ -155,9 +156,9 @@ class MobileBridge {
     fileIo.renameSync(path + '.tmp', path);
   }
 
-  scanTerminal(): void {
-    this.openScanner();
-  }
+  scanTerminal(id: string): boolean { return this.scanner.start(id); }
+  takeScanResult(id: string): string { return this.scanner.take(id); }
+  abandonScan(id: string): void { this.scanner.abandon(id); }
 
   iapRequest(id: string, data: string): void { this.agent(id, 'iap:' + data); }
 
@@ -326,7 +327,8 @@ struct Index {
     return true;
   }
   private controller: webview.WebviewController = new webview.WebviewController();
-  private bridge: MobileBridge = new MobileBridge(() => { this.scan(); },
+  private scanner: TerminalScan = new TerminalScan(() => this.readScan(), (id: string) => { this.notifyScan(id); });
+  private bridge: MobileBridge = new MobileBridge(this.scanner,
     (page: string) => this.getUIContext().getRouter().pushUrl({url: page}), (name: string, content: string) => { this.save(name, content); }, (id: string, data: string) => { this.requestAgent(id, data); },
     () => this.getUIContext().getHostContext() as common.UIAbilityContext, (enabled: boolean) => {
       if (isClientPage(this.controller.getUrl())) {
@@ -344,7 +346,6 @@ struct Index {
     } catch {}
   }
   @StorageProp('oauth.callback') @Watch('oauthArrived') private oauthCallback: string = '';
-  private scanning: boolean = false;
 
   @StorageProp('incoming.share') @Watch('shareArrived') private incomingShare: string = '';
   private shareArrived(): void {
@@ -445,38 +446,25 @@ struct Index {
     }
   }
 
-  private async scan(): Promise<void> {
-    if (this.scanning) return;
-    this.scanning = true;
-    let url = '';
-    let error = '';
-    try {
-      const context = this.getUIContext().getHostContext();
-      if (!context) throw new Error('页面已关闭');
-      const result = await scanBarcode.startScanForResult(context, {
-        scanTypes: [scanCore.ScanType.QR_CODE],
-        enableMultiMode: false,
-        enableAlbum: true
-      });
-      if (!result.originalValue || result.originalValue.length > 16384) {
-        error = '无法读取二维码内容';
-      } else {
-        url = result.originalValue;
-      }
-    } catch (caught) {
-      const code = (caught as BusinessError).code;
-      error = code === 1000500002 ? '已取消扫码' : '扫码失败（' + code + '），可以粘贴配对链接';
-    } finally {
-      this.scanning = false;
-    }
+  private async readScan(): Promise<string> {
+    const context = this.getUIContext().getHostContext();
+    if (!context) throw new Error('页面已关闭');
+    const result = await scanBarcode.startScanForResult(context, {
+      scanTypes: [scanCore.ScanType.QR_CODE],
+      enableMultiMode: false,
+      enableAlbum: true
+    });
+    return result.originalValue;
+  }
+
+  private async notifyScan(id: string): Promise<void> {
     try {
       if (!isClientPage(this.controller.getUrl())) return;
-      const detail = '{"url":' + JSON.stringify(url) + ',"error":' + JSON.stringify(error) + '}';
       await this.controller.runJavaScript(
-        'window.dispatchEvent(new CustomEvent("harmony-scan",{detail:' + detail + '}))'
+        'window.dispatchEvent(new CustomEvent("harmony-scan",{detail:{id:' + JSON.stringify(id) + '}}))'
       );
     } catch {
-      // The user may have closed the page while Scan Kit was active.
+      // ArkWeb can collect the result when the scanner returns it to the foreground.
     }
   }
 
@@ -490,7 +478,7 @@ struct Index {
         .javaScriptProxy({
           object: this.bridge,
           name: 'HarmonyRandom',
-          methodList: ['setBackAvailable', 'eraseDeviceData', 'setDeviceUseAllowed', 'randomBase64', 'scanTerminal', 'loadServer', 'loadAccount', 'saveAccount', 'clearAccount', 'saveFile', 'fileExport', 'loadAgent', 'saveAgent', 'clearAgent', 'loadCloud', 'saveCloud', 'clearCloud', 'loadGuest', 'saveGuest', 'clearGuest', 'agentRequest', 'iapRequest', 'requestAlerts', 'notifyApproval', 'pushRequest', 'pushRead', 'pushWrite', 'openExternal', 'shareText', 'takeShare', 'mediaRegister', 'mediaFinish', 'mediaClose', 'takeOAuthCallback', 'takeLaunchLink', 'openOfficial', 'openDiagram', 'callRead', 'callWrite','previewBegin','previewPut','previewCancel','previewOpen','liveOpen','livePut','liveFinish','liveRemote'],
+          methodList: ['setBackAvailable', 'eraseDeviceData', 'setDeviceUseAllowed', 'randomBase64', 'scanTerminal', 'takeScanResult', 'abandonScan', 'loadServer', 'loadAccount', 'saveAccount', 'clearAccount', 'saveFile', 'fileExport', 'loadAgent', 'saveAgent', 'clearAgent', 'loadCloud', 'saveCloud', 'clearCloud', 'loadGuest', 'saveGuest', 'clearGuest', 'agentRequest', 'iapRequest', 'requestAlerts', 'notifyApproval', 'pushRequest', 'pushRead', 'pushWrite', 'openExternal', 'shareText', 'takeShare', 'mediaRegister', 'mediaFinish', 'mediaClose', 'takeOAuthCallback', 'takeLaunchLink', 'openOfficial', 'openDiagram', 'callRead', 'callWrite','previewBegin','previewPut','previewCancel','previewOpen','liveOpen','livePut','liveFinish','liveRemote'],
           permission: BRIDGE_PERMISSION,
           controller: this.controller
         })

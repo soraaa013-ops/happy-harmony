@@ -19,8 +19,19 @@ function formatted(value) {
 function toolText(name, args) {
   return ['工具 · ' + (name || '工具调用'), formatted(args)].filter(Boolean).join('\n');
 }
+function blockText(block) {
+  if (block?.type === 'text') return block.text;
+  if (block?.type === 'tool_use') return toolText(block.name, block.input);
+  if (block?.type === 'tool_result') return formatted(block.content);
+  return formatted(block);
+}
+export function classicRecord(record) {
+  if (record?.role !== 'session') return record;
+  return record.content?.data?.ev ? record.content.data : record.content;
+}
 export function messageText(record) {
-  if (record?.role === 'session' && record.content?.ev) return messageText(record.content);
+  const envelope = classicRecord(record);
+  if (envelope !== record && envelope?.ev) return messageText(envelope);
   const ev = record?.ev;
   if (ev?.t === 'tool-call-start') return toolText(ev.name || ev.title, ev.args);
   if (ev?.t === 'tool-call-end') return ['工具已结束', formatted(ev.output ?? ev.result)].filter(Boolean).join('\n');
@@ -36,13 +47,30 @@ export function messageText(record) {
   if (typeof data?.message === 'string') return data.message;
   if (typeof data?.text === 'string') return data.text;
   const blocks = data?.message?.content;
-  if (Array.isArray(blocks)) return blocks.map(b => {
-    if (b?.type === 'text') return b.text;
-    if (b?.type === 'tool_use') return toolText(b.name, b.input);
-    if (b?.type === 'tool_result') return formatted(b.content);
-    return formatted(b);
-  }).join('\n');
+  if (Array.isArray(blocks)) return blocks.map(blockText).join('\n');
   return JSON.stringify(record, null, 2); // unknown events remain inspectable
+}
+// Attribute protocol text blocks individually. A Claude assistant record can also contain tools.
+export function classicMessageParts(record) {
+  const rec = classicRecord(record);
+  const { content, ev } = rec || {};
+  const data = content?.data;
+  const text = messageText(record);
+  const role = rec?.role ?? rec?.data?.role;
+  const model = role === 'agent' || role === 'assistant';
+  if (!model || content?.type === 'event') return [{ text, generated: false }];
+  if (ev) return [{ text, generated: ev.t === 'text' && !ev.thinking && typeof ev.text === 'string' && !!ev.text.trim() }];
+  if (Array.isArray(data?.message?.content)) {
+    const assistant = (!data.type || data.type === 'assistant') && (!data.message.role || data.message.role === 'assistant');
+    return data.message.content.map(block => ({
+      text: blockText(block), generated: assistant && block?.type === 'text' && typeof block.text === 'string' && !!block.text.trim()
+    }));
+  }
+  const plain = (!content?.type || content.type === 'text') && typeof content?.text === 'string';
+  const providerText = (!data?.role || ['agent', 'assistant'].includes(data.role)) &&
+    ['message', 'agent_message', 'agent-message', 'text'].includes(data?.type) &&
+    (typeof data.message === 'string' || typeof data.text === 'string');
+  return [{ text, generated: (plain || providerText) && !!text.trim() }];
 }
 // A batch with an image contains two independent relay records.
 function deliveryParts({message,attachment}) {

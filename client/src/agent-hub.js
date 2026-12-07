@@ -20,7 +20,7 @@ import { shareTarget } from './incoming-share.js';
 import { revokeCloudCredential } from './cloud-account.js';
 import { AgentDirectory } from './agent-directory.js';
 import { mountCloudHub } from './cloud-hub.js';
-import { messageActions } from './message-actions.js';
+import { generatedLabel, messageActions, shareBody } from './message-actions.js';
 import { genUi, messageBody } from './rich-message.js';
 import { uploadAgentFile, mediaButton } from './agent-media.js';
 import { unb64 } from './crypto.js';
@@ -93,7 +93,10 @@ function displayMessage(m, client, path, compose, authorLabel) {
   article.className = 'message ' + (authorLabel ? 'teammate' : m.role === 'user' ? 'user' : 'agent');
   const roleName=authorLabel || {user:t('你'),agent:t('助手'),assistant:t('助手'),system:t('系统')}[m.role] || m.role || t('助手');
   article.append(node('small',roleName+(m.status==='pending'?' · '+t('等待处理'):'')));
+  const parts = [];
   for (const b of m.content || []) {
+    const part = {text: b.text || b.presentation?.command || b.type, generated: false};
+    parts.push(part);
     if (b.type === 'configuration') {
       for (const line of b.configurationLines || []) article.append(styled('p','agent-config-notice',line));
       continue;
@@ -121,7 +124,11 @@ function displayMessage(m, client, path, compose, authorLabel) {
     if (b.type === 'image' && b.data) {
       article.append(mediaButton(t('查看图片'),b.mimeType,()=>unb64(b.data))); continue;
     }
-    if (typeof b.text === 'string') { article.append(messageBody(b.text,m.role!=='user')); continue; }
+    if (typeof b.text === 'string') {
+      part.generated = !authorLabel && ['agent', 'assistant'].includes(m.role) && b.type === 'text' && !!b.text.trim();
+      if (part.generated) article.append(generatedLabel());
+      article.append(messageBody(b.text,m.role!=='user')); continue;
+    }
     article.append(node('pre', b.text ?? (p?.command ? [p.command,p.output].filter(Boolean).join('\n') : null)
       ?? (b.type === 'image' ? '[图片]' : JSON.stringify(b,null,2))));
   }
@@ -131,7 +138,7 @@ function displayMessage(m, client, path, compose, authorLabel) {
     article.hidden=!article.childElementCount;
     return article;
   }
-  const actions=messageActions((m.content || []).map(b=>b.text || b.presentation?.command || b.type).join('\n'),m,m.createdAt);
+  const actions=messageActions(parts.map(part=>part.text).join('\n'),m,m.createdAt,shareBody(parts));
   const summary=actions.querySelector('summary');summary.setAttribute('aria-label',t('消息详情'));summary.title=t('消息详情');
   summary.replaceChildren(icon('more'));
   article.append(actions);

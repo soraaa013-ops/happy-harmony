@@ -94,6 +94,7 @@ test('发行配置在浏览器也要求同意并展示对应的权利渠道，�
       alias:{'lib0/webcrypto':fileURLToPath(new URL('../../client/src/document-random.js',import.meta.url))},
       define:{
         HAPPY_HARMONY_PUBLISHER_NAME:JSON.stringify(operator),
+        HAPPY_HARMONY_APP_FILING_NUMBER:JSON.stringify('京ICP备00000000号-1A'),
         HAPPY_HARMONY_PRIVACY_URL:'"https://privacy.example.org/policy"',
         HAPPY_HARMONY_SUPPORT_URL:'"mailto:privacy@example.org"'
       }
@@ -106,6 +107,7 @@ test('发行配置在浏览器也要求同意并展示对应的权利渠道，�
   const gate=page.locator('#privacy-start');
   await gate.locator('summary').click();
   await expect(gate).toContainText('测试发行方 A');
+  await expect(gate.getByRole('link',{name:'工信部备案查询'})).toHaveAttribute('href','https://beian.miit.gov.cn/');
   await expect(gate.getByLabel('联系邮箱')).toHaveValue('privacy@example.org');
   const popup=page.waitForEvent('popup');
   await page.context().route('https://privacy.example.org/**',r=>r.fulfill({body:'test policy'}));
@@ -114,6 +116,7 @@ test('发行配置在浏览器也要求同意并展示对应的权利渠道，�
   expect(external.url()).toBe('https://privacy.example.org/policy');await external.close();
   await gate.getByRole('button',{name:'同意并使用'}).click();
   await expect(page.locator('#start-continue')).toBeVisible();
+  await expect(page.locator('#welcome-screen .app-filing')).toContainText('京ICP备00000000号-1A');
   script=await compiled('测试发行方 B');
   await page.reload();
   await expect(gate).toBeVisible();
@@ -126,6 +129,6 @@ test('支持摘要只包含版本、平台、语言和网络状态',async({page}
   await page.getByRole('button',{name:'复制诊断摘要'}).click();
   const language=await page.locator('html').getAttribute('lang');
   await expect(page.getByLabel('诊断摘要')).toHaveValue(
-    ['Happy Harmony 0.4.1 (1000004)','客户端 浏览器','界面语言 '+language,'网络 在线'].join('\n')
+    ['Happy Harmony 0.4.2 (1000005)','客户端 浏览器','界面语言 '+language,'网络 在线'].join('\n')
   );
 });

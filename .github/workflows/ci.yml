@@ -43,5 +43,9 @@ jobs:
           python3 scripts/package-device.py --verify artifacts/happy-harmony-device-project.zip
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Build and verify the AppGallery listing kit
+        run: |
+          npm run store:assets
+          python3 scripts/package-store.py --verify artifacts/happy-harmony-store-kit.zip
       - name: Run browser interaction tests
         run: npm run test:ui -- --workers=2 --ignore-snapshots

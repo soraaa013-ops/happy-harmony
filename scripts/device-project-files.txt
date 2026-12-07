@@ -115,10 +115,12 @@ client/tailcat/live.go
 client/tailcat/live_official_test.go
 client/tailcat/live_test.go
 client/tailcat/main.go
+docs/appgallery-submission.md
 docs/architecture.md
 docs/background-push.md
 docs/commerce.md
 docs/commercial-release.md
+docs/device-acceptance.md
 docs/device-demo.md
 docs/licenses/debug-LICENSE.txt
 docs/licenses/diff-LICENSE.txt
@@ -147,6 +149,8 @@ docs/live-preview.md
 docs/mobile-parity.md
 docs/privacy-publishing.md
 docs/project-guide.md
+docs/publisher.env.example
+docs/release-week.md
 docs/resume-release-setup.md
 docs/store-listing.md
 docs/ui-parity.md
@@ -177,6 +181,7 @@ harmony/entry/src/main/ets/pages/MediaStreams.ets
 harmony/entry/src/main/ets/pages/OfficialPage.ets
 harmony/entry/src/main/ets/pages/PreviewFiles.ets
 harmony/entry/src/main/ets/pages/PushCompanion.ets
+harmony/entry/src/main/ets/pages/TerminalScan.ets
 harmony/entry/src/main/module.json5
 harmony/entry/src/main/resources/base/element/color.json
 harmony/entry/src/main/resources/base/element/string.json
@@ -224,6 +229,7 @@ scripts/harmony-env.sh
 scripts/iap/main.go
 scripts/iap/main_test.go
 scripts/package-device.py
+scripts/package-store.py
 scripts/package-tailcat.py
 scripts/pki/huawei-cbg-root-g2.pem
 scripts/privacy-page.mjs
@@ -264,8 +270,10 @@ tests/publisher.test.mjs
 tests/push-companion.test.mjs
 tests/release-artifacts.test.mjs
 tests/start-codex.test.mjs
+tests/store-kit.test.mjs
 tests/subscription.test.mjs
 tests/team-auth.test.mjs
+tests/terminal-scan.test.mjs
 tests/ui/accessibility.spec.js
 tests/ui/account-hub.spec.js
 tests/ui/agent-discovery.spec.js

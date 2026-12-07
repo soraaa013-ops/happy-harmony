@@ -1,5 +1,5 @@
 import { t } from './locale.js';
-import {policyVersion,policyRevision,privacyDisclosure} from './privacy-policy.js';
+import {policyVersion,policyRevision,filingLookupUrl,privacyDisclosure} from './privacy-policy.js';
 export const consentKey = 'hh.privacy.consent';
 export const eraseKey = 'hh.privacy.erase';
 export const publisher = {
@@ -49,9 +49,26 @@ function external(host,label,address) {
     });
   }
 }
+export function appendFilingInformation(host) {
+  const number=typeof HAPPY_HARMONY_APP_FILING_NUMBER==='string' ? HAPPY_HARMONY_APP_FILING_NUMBER : '';
+  if(!number)return;
+  const block=elem('div');block.className='app-filing';
+  block.append(elem('span',number));
+  const lookup=elem('a',t('工信部备案查询'));
+  lookup.href=filingLookupUrl;lookup.target='_blank';lookup.rel='noopener noreferrer';
+  lookup.onclick=event=>{
+    if(window.HarmonyRandom?.openExternal){
+      event.preventDefault();
+      window.HarmonyRandom.openExternal(filingLookupUrl);
+    }
+  };
+  block.append(lookup);host.append(block);
+}
+
 export function appendPrivacyInformation(host) {
   const policy=privacyDisclosure({name:publisher.name,iapVerifier,usesWebBilling});
   host.append(elem('p',policy.introduction));
+  appendFilingInformation(host);
   if(publisher.policy) external(host,t('查看运营者隐私政策'),publisher.policy);
   for(const {heading,text} of policy.sections) section(host,heading,text);
   const rights=section(host,t('运营者联系渠道'),'如需查阅、修正、删除个人数据或注销账户，请联系发行方或所使用服务的管理员。');

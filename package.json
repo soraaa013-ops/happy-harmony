@@ -1,6 +1,6 @@
 {
   "name": "happy-harmony",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "license": "MIT",
   "repository": {
@@ -23,11 +23,13 @@
     "demo:pair": "node scripts/demo.mjs pair",
     "demo:status": "node scripts/demo.mjs status",
     "demo:smoke": "node scripts/demo.mjs smoke",
+    "build:store": "npm run check:publisher && bash scripts/build-hap.sh artifacts/appgallery",
     "build:hap": "bash scripts/build-hap.sh",
     "package:device": "npm run build:hap && python3 scripts/package-device.py",
     "sign:release": "bash -c 'source scripts/harmony-env.sh && exec python3 scripts/sign-release.py \"$@\"' --",
+    "check:public-pages": "node scripts/publisher.mjs --probe",
     "check:publisher": "node scripts/publisher.mjs --check",
-    "store:assets": "npm run build && node scripts/store-assets.mjs",
+    "store:assets": "node scripts/store-assets.mjs && python3 scripts/package-store.py",
     "privacy:page": "node scripts/privacy-page.mjs"
   },
   "dependencies": {

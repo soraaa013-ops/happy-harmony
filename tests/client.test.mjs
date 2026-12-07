@@ -4,8 +4,31 @@ import http from 'node:http';
 import { Server } from 'socket.io';
 import { once } from 'node:events';
 import nacl from 'tweetnacl';
-import { HappyClient, confirmedParts, serverOrigin, messageText } from '../client/src/happy-client.js';
+import { HappyClient, confirmedParts, classicMessageParts, serverOrigin, messageText } from '../client/src/happy-client.js';
 import { AccountCrypto, b64, b64url, concat, sealBox, openBox, unb64, boxFromSeed } from '../client/src/crypto.js';
+test('classic attribution follows assistant text through session events, Codex and mixed Claude records', () => {
+  const parts = record => classicMessageParts(record).map(part => part.generated);
+  const session = (role,t) => ({role:'session',content:{role,ev:{t,text:'payload'}}});
+  assert.deepEqual(parts(session('agent','text')), [true]);
+  assert.deepEqual(classicMessageParts({role:'session',content:{data:{role:'agent',ev:{t:'text',text:'nested'}}}}),
+    [{text:'nested',generated:true}]);
+  assert.deepEqual(parts({role:'agent',ev:{t:'text',text:'reasoning',thinking:true}}), [false]);
+  for (const [role,type] of [['user','text'],['agent','service'],['agent','tool-call-end'],['agent','turn-start']]) {
+    assert.deepEqual(parts(session(role,type)), [false]);
+  }
+  const provider = data => ({role:'agent',content:{type:'codex',data}});
+  assert.deepEqual(parts(provider({type:'message',message:'reply'})), [true]);
+  assert.deepEqual(parts(provider({role:'user',type:'message',message:'echo'})), [false]);
+  for (const type of ['reasoning','tool-call-result','unknown']) {
+    assert.deepEqual(parts(provider({type,text:'tool or control output'})), [false]);
+  }
+  const claude = role => ({role:'agent',content:{type:'output',data:{type:role,message:{role,content:[
+    {type:'text',text:'A'},{type:'tool_use',name:'read',input:{}},{type:'text',text:'B'}
+  ]}}}});
+  assert.deepEqual(parts(claude('assistant')), [true,false,true]);
+  assert.deepEqual(parts(claude('user')), [false,false,false]);
+  assert.equal(classicMessageParts(claude('assistant')).map(p=>p.text).join('\n'),messageText(claude('assistant')));
+});
 test('server validation and message presentation', () => {
   assert.equal(messageText({ role: 'session', content: { role: 'agent', ev: { t: 'text', text: '真实 Codex 回复' } } }), '真实 Codex 回复');
   assert.equal(messageText({ role: 'agent', content: { type: 'event', data: { type: 'ready' } } }), '等待下一条消息');

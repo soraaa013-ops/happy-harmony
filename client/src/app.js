@@ -13,7 +13,7 @@ import { mountAccountHub } from './account-hub.js';
 import { preparePicture, fileEvent, readPicture } from './attachments.js';
 import { mountDeviceSettings } from './device-settings.js';
 import { mountSuggestions } from './suggestions.js';
-import { messageActions } from './message-actions.js';
+import { generatedLabel, messageActions, shareBody } from './message-actions.js';
 import { messageBody } from './rich-message.js';
 import { mountCallV3 } from './call-v3.js';
 import { agentStore } from './agent-store.js';
@@ -28,7 +28,7 @@ import { draftsFor } from './drafts.js';
 import { messageOptions as sessionMessageOptions } from './machines.js';
 import { mountVoice } from './voice.js';
 import qrCode from 'qrcode-generator';
-import { HappyClient, confirmedParts, messageText, serverOrigin, terminalPublicKey } from './happy-client.js';
+import { HappyClient, confirmedParts, classicRecord, classicMessageParts, messageText, serverOrigin, terminalPublicKey } from './happy-client.js';
 import { parseSecret, random, b64url, b64, sealBox } from './crypto.js';
 localizeTemplate(document.querySelector('.app'));
 const $ = id => document.getElementById(id);
@@ -372,12 +372,13 @@ function renderChat() {
     const fragment = document.createDocumentFragment();
     for (const m of rows) {
       const ev = fileEvent(m.record);
-      const text = ev ? ev.name : messageText(m.record);
+      const parts = ev || demo ? [{text: ev ? ev.name : messageText(m.record)}] : classicMessageParts(m.record);
+      const text = parts.map(part => part.text).join('\n');
       if ($('message-filter').value && !String(text).toLowerCase().includes($('message-filter').value.toLowerCase())) continue;
-      const role = m.record?.role === 'session' ? m.record.content?.role || m.record.content?.data?.role : m.record?.role;
+      const rec = classicRecord(m.record);
+      const role = rec?.role ?? rec?.data?.role;
       const el = node('article', '', 'message ' + (role === 'user' ? 'user' : 'agent'));
       el.dataset.messageId=m.id;
-      const rec = m.record?.role === 'session' ? m.record.content : m.record;
       const kind = rec?.ev?.t || rec?.content?.data?.type;
       const isTool = ['tool-call-start','tool-call-end','tool-call','tool-call-result','exec_command_end'].includes(kind);
       const isActivity = ['turn-start','turn-end'].includes(kind) || (rec?.content?.type === 'event' && kind === 'ready');
@@ -388,7 +389,10 @@ function renderChat() {
         el.append(detail);
       } else {
         if (isActivity) el.classList.add('classic-activity');
-        el.append(messageBody(text,role === 'agent' && typeof text==='string' && /(^#{1,6} |^[-*] |```|\*\*|\[.+?\]\(https:)/m.test(text)));
+        for (const part of parts) {
+          if (part.generated) el.append(generatedLabel());
+          el.append(messageBody(part.text, (role === 'agent' || role === 'assistant') && /(^#{1,6} |^[-*] |```|\*\*|\[.+?\]\(https:)/m.test(part.text)));
+        }
       }
       if (ev && client) {
         const view = node('button', t('查看图片'));
@@ -404,7 +408,7 @@ function renderChat() {
         };
         el.append(view);
       }
-      el.append(messageActions(text,m.record,m.createdAt)); fragment.append(el);
+      el.append(messageActions(text,m.record,m.createdAt,shareBody(parts))); fragment.append(el);
     }
     if (rows.length && !fragment.childElementCount) log.append(node('div', t('没有匹配的消息'), 'empty'));
     log.append(fragment);
@@ -565,16 +569,42 @@ function scan(manualInput) {
       reject(Error(t('请粘贴二维码下方的终端链接，或在鸿蒙应用中打开扫码器')));
       return;
     }
-    function result(event) {
-      const { url, error } = event.detail || {};
-      if (error || !url) reject(Error(error || t('扫码已取消')));
+    const scanner=window.HarmonyRandom;
+    const id=scanner.takeScanResult ? b64url(random(12)) : '';
+    let poll;
+    function finish(detail) {
+      clearTimeout(timeout);clearInterval(poll);
+      window.removeEventListener('harmony-scan',result);
+      document.removeEventListener('visibilitychange',collect);
+      const {url,error}=detail || {};
+      if(error || !url)reject(Error(error || t('扫码已取消')));
       else resolve(url);
     }
-    window.addEventListener('harmony-scan', result, { once: true });
-    try { window.HarmonyRandom.scanTerminal(); } catch (e) {
-      window.removeEventListener('harmony-scan', result);
-      reject(e);
+    function collect() {
+      if(!id || document.hidden)return;
+      try {
+        const value=scanner.takeScanResult(id);
+        if(value)finish(JSON.parse(value));
+      } catch(e){finish({error:e.message});}
     }
+    function result(event) {
+      if(!id)finish(event.detail);
+      else if(event.detail?.id===id)collect();
+    }
+    const timeout=setTimeout(()=>{
+      try { if(id)scanner.abandonScan?.(id); } catch { /* Native expiry also releases the request. */ }
+      finish({error:t('请求失败，请重试。')});
+    },300000);
+    window.addEventListener('harmony-scan',result);
+    if(id){
+      document.addEventListener('visibilitychange',collect);
+      poll=setInterval(collect,1000);
+    }
+    try {
+      if(id){
+        if(!scanner.scanTerminal(id))finish({error:t('请求失败，请重试。')});
+      } else scanner.scanTerminal();
+    } catch(e){finish({error:e.message});}
   });
 }
 $('start-scan').onclick = () => { shell.go('computer'); $('scan-terminal').click(); };

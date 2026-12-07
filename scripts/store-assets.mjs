@@ -3,13 +3,21 @@ import { chromium } from '@playwright/test';
 import { mkdir,readFile,copyFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
+process.env.HAPPY_HARMONY_DISTRIBUTION='appgallery';
+await import('./build.mjs');
+
 const out=fileURLToPath(new URL('../artifacts/store/',import.meta.url));
 const raw=new URL('../harmony/entry/src/main/resources/rawfile/',import.meta.url);
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch();
 try {
-  for(const scale of [2,3]) {
-    const ctx=await browser.newContext({viewport:{width:360,height:640},deviceScaleFactor:scale,locale:'zh-CN',colorScheme:'light',reducedMotion:'reduce',serviceWorkers:'block'});
+  const targets=[
+    {width:360,height:640,scale:2}, // Local phone preview.
+    {width:360,height:640,scale:3}, // AppGallery phone screenshot.
+    {width:960,height:640,scale:2}  // AppGallery tablet screenshot.
+  ];
+  for(const {width,height,scale} of targets) {
+    const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:scale,locale:'zh-CN',colorScheme:'light',reducedMotion:'reduce',serviceWorkers:'block'});
     const errors=[];
     await ctx.route('**/*',async route=>{
       const u=new URL(route.request().url()), path=u.pathname.slice(1)||'index.html';
@@ -21,7 +29,7 @@ try {
     });
     const page=await ctx.newPage();
     page.on('pageerror',err=>errors.push(err.message));
-    const directory=out+'/'+(360*scale)+'x'+(640*scale);
+    const directory=out+'/'+(width*scale)+'x'+(height*scale);
     await mkdir(directory,{recursive:true});
     async function capture(name,element) {
       await page.locator(element).first().waitFor();

@@ -35,6 +35,7 @@ h1 { font-family: Georgia, "Songti SC", "Noto Serif CJK SC", serif; font-weight:
 #device-settings input[type=checkbox] { width:auto; }
 #device-settings select { margin-inline-start:8px; }
 .message pre,.message .markdown { font-size:var(--message-size,14px); line-height:1.6; }
+.generated-label { display:block; color:var(--subtle); font-size:12px; line-height:1.5; margin-bottom:2px; }
 .message-actions { border:0; padding-top:0; margin:8px 0 0; }
 .message-actions summary { font-size:11px; }
 .message-actions time { display:block; font-size:12px; margin-top:6px; }
@@ -186,6 +187,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus
 }
 .home-drawer nav svg,.home-drawer footer svg { flex:none; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 .app .home-drawer footer { color:var(--ink); font:inherit; }
+
+.app-filing { display:grid; justify-items:start; font-size:13px; line-height:1.3; margin-block:4px; }
+.app-filing a { display:inline-flex; align-items:center; min-height:36px; text-decoration:underline; color:inherit; }
+#welcome-screen .app-filing { justify-items:center; margin:0; }
 
 .secondary-panel {
   min-width: 0;

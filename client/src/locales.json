@@ -1,4 +1,15 @@
 {
+  "AI 生成": [
+    "AI-generated",
+    "AI 生成",
+    "Generat amb IA",
+    "Generado por IA",
+    "Generato dall’IA",
+    "AI が生成",
+    "Wygenerowano przez AI",
+    "Gerado por IA",
+    "Создано ИИ"
+  ],
   "Happy Agent 直连": [
     "Connect to Happy Agent",
     "直連 Happy Agent",
@@ -7456,5 +7467,16 @@
     "Ponów odpowiedź z zapisanym poświadczeniem",
     "Repetir a resposta com a credencial guardada",
     "Повторить ответ с сохранёнными учётными данными"
+  ],
+  "工信部备案查询": [
+    "Look up the app filing (MIIT)",
+    "工信部備案查詢",
+    "Consulta el registre de l’aplicació (MIIT)",
+    "Consultar el registro de la aplicación (MIIT)",
+    "Consulta la registrazione dell’app (MIIT)",
+    "アプリ登録情報を確認（MIIT）",
+    "Sprawdź rejestrację aplikacji (MIIT)",
+    "Consultar o registro do aplicativo (MIIT)",
+    "Проверить регистрацию приложения (MIIT)"
   ]
 }

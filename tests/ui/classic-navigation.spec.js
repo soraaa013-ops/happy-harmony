@@ -126,6 +126,28 @@ test('手机搜索、工具记录、文件、审批、输入和系统返回', as
   await expect(page.locator('#draft')).toBeDisabled();
 });
 
+test('经典聊天只标记模型回复，分享带来源、复制保留原文', async ({page}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator,'share',{value:async ({text})=>{window.sharedText=text;}});
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copiedText=text;}}});
+  });
+  await openFixture(page);
+  await page.getByRole('button',{name:/审查分支/}).click();
+  const rows=page.locator('#messages');
+  const response=rows.locator('[data-message-id=m3]'), text='目录是 /work/harmony。';
+  await expect(response.getByText('AI 生成',{exact:true})).toBeVisible();
+  await expect(rows.locator('.generated-label')).toHaveCount(1);
+  await response.locator('.message-actions summary').click();
+  await response.getByRole('button',{name:'分享消息'}).click();
+  expect(await page.evaluate(()=>window.sharedText)).toBe('AI 生成\n'+text);
+  await response.getByRole('button',{name:'复制消息'}).click();
+  expect(await page.evaluate(()=>window.copiedText)).toBe(text);
+  const user=rows.locator('[data-message-id=m1]');
+  await user.locator('.message-actions summary').click();
+  await user.getByRole('button',{name:'分享消息'}).click();
+  expect(await page.evaluate(()=>window.sharedText)).toBe('查看工作目录');
+});
+
 test('深色平板同时显示列表和聊天，查询时保留选中会话',async ({page},testInfo) => {
   await page.setViewportSize({width:1024,height:768});
   await page.emulateMedia({colorScheme:'dark'});

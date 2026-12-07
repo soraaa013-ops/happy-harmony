@@ -1,6 +1,7 @@
 // Update this revision when purposes, rights or data handling materially change.
 export const policyVersion = '2026-12-07';
 export const policyRevision = 3;
+export const filingLookupUrl = 'https://beian.miit.gov.cn/';
 
 export function privacyDisclosure({name,iapVerifier='',usesWebBilling=false}) {
   const introduction = (name ? '本应用由'+name+'运营。' : '')+'Happy Harmony 是独立的 Happy 鸿蒙客户端。你选择的 Happy relay、Agent 或云服务负责保存相应的账户和项目数据。';
