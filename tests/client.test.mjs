@@ -4,9 +4,15 @@ import http from 'node:http';
 import { Server } from 'socket.io';
 import { once } from 'node:events';
 import nacl from 'tweetnacl';
-import { HappyClient, serverOrigin, messageText } from '../client/src/happy-client.js';
+import { HappyClient, confirmedParts, serverOrigin, messageText } from '../client/src/happy-client.js';
 import { AccountCrypto, b64, b64url, concat, sealBox, openBox, unb64, boxFromSeed } from '../client/src/crypto.js';
 test('server validation and message presentation', () => {
+  assert.equal(messageText({ role: 'session', content: { role: 'agent', ev: { t: 'text', text: '真实 Codex 回复' } } }), '真实 Codex 回复');
+  assert.equal(messageText({ role: 'agent', content: { type: 'event', data: { type: 'ready' } } }), '等待下一条消息');
+  const tool = { role: 'session', content: { ev: { t: 'tool-call-start', name: 'CodexBash', args: { command: ['pwd'] } } } };
+  assert.match(messageText(tool), /CodexBash[\s\S]*pwd/);
+  assert.equal(messageText({ ev: { t: 'tool-call-end', output: 'done' } }), '工具已结束\ndone');
+  assert.match(messageText({ content: { data: { type: 'exec_command_end', output: 'test passed' } } }), /test passed/);
   assert.equal(serverOrigin('https://example.com/'), 'https://example.com');
   for (const u of ['http://example.com', 'https://user:pass@example.com', 'https://example.com/path', 'javascript:alert(1)']) assert.throws(() => serverOrigin(u));
   assert.equal(messageText({ ev: { t: 'text', text: 'new protocol' } }), 'new protocol');
@@ -71,4 +77,35 @@ test('mock Happy server: signed login, Socket.IO, encrypted list/read/write, ret
   const linkClient = new HappyClient(client.server); t.after(() => linkClient.close());
   const link = await linkClient.createLink(); assert(link.url.startsWith('happy:///account?')); assert(accountRequest.publicKey);
   assert.equal(await link.poll(), true); assert.deepEqual(linkClient.crypto.secret, secret); link.dispose();
+});
+
+test('会话快照只在整次分页成功后替换，移除和无法解密的会话不再可操作',async()=>{
+  const c=new HappyClient('https://relay.example');
+  c.crypto=new AccountCrypto(new Uint8Array(32).fill(8));
+  const row=id=>({id,metadata:c.crypto.encrypt({name:id},null)});
+  const a=row('a'),b=row('b');
+  c.request=async()=>({sessions:[a,b]});
+  await c.listSessions();
+  let page=0;
+  c.request=async()=>({sessions:[row('new')],hasNext:true,nextCursor:['1','2','1'][page++]});
+  await assert.rejects(c.listSessions(),/分页没有前进/);
+  assert.equal(c.session('b').metadata.name,'b');
+  assert.throws(()=>c.session('new'));
+  c.request=async()=>({sessions:[{...a,metadata:'unreadable'}]});
+  await c.listSessions();
+  assert.throws(()=>c.session('a'));
+  assert.throws(()=>c.session('b'));
+  c.close();
+});
+
+test('经典投递忽略格式错误或张冠李戴的回执，图文两项可各自核对',()=>{
+  const delivery={message:{localId:'text',content:'cipher-text'},attachment:{localId:'image',content:'cipher-image'}};
+  const rows=[
+    {id:1,seq:1,localId:'image'},
+    {id:'wrong',seq:2,localId:'text',content:{t:'encrypted',c:'different'}},
+    {id:'stored',seq:3,localId:'image'}
+  ];
+  assert.deepEqual(confirmedParts(delivery,rows),['image']);
+  assert.deepEqual(confirmedParts(delivery,rows,true),[]);
+  assert.deepEqual(confirmedParts(delivery,[{id:'echo',seq:4,content:{t:'encrypted',c:'cipher-text'}}],true),['text']);
 });

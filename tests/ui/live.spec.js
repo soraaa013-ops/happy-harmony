@@ -1,0 +1,26 @@
+import { test, expect } from '@playwright/test';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+const run = promisify(execFile);
+test('real relay pairing and Codex reply on mobile viewport', async ({ page }) => {
+  test.skip(process.env.HH_LIVE !== '1', 'Opt-in: requires demo:init and demo:start; sends a real Codex prompt');
+  test.setTimeout(150000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/'); await page.locator('#start-continue').click(); await page.locator('#setup-more').click();
+  await page.locator('#pair').click();
+  await expect(page.locator('#pair-url')).toContainText('happy:///account?', { timeout: 20000 });
+  const url = await page.locator('#pair-url').textContent();
+  await run(process.execPath, ['scripts/demo.mjs', 'pair', url]);
+  await expect(page.locator('#badge')).toHaveText('真实后端', { timeout: 20000 });
+  await page.getByRole('button', { name: /在线.*workspace/ }).first().click();
+  const marker = 'HARMONY_BROWSER_OK_' + Date.now();
+  await page.locator('#draft').fill('不要调用工具。请只回复：' + marker);
+  await page.locator('#send').click();
+  await expect(page.locator('.message.agent pre').filter({ hasText: marker })).toBeVisible({ timeout: 100000 });
+  expect(errors).toEqual([]);
+  await page.screenshot({ path: 'artifacts/live-mobile.png', fullPage: true });
+  await page.locator('#back').click(); await page.locator('#tab-bar [data-go=settings]').click(); await page.locator('#logout').click();
+  await expect(page.locator('#badge')).toHaveText('未连接');
+});

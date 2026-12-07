@@ -4,8 +4,19 @@ import { hmac } from '@noble/hashes/hmac';
 import { sha512 } from '@noble/hashes/sha512';
 import { gcm } from '@noble/ciphers/aes';
 const enc = new TextEncoder(), dec = new TextDecoder();
-export const concat = (...parts) => Uint8Array.from(parts.flatMap(p => Array.from(p)));
-export const b64 = bytes => btoa(String.fromCharCode(...bytes));
+export function concat(...parts) {
+  const bytes = new Uint8Array(parts.reduce((n, part) => n + part.length, 0));
+  let offset = 0;
+  for (const part of parts) { bytes.set(part, offset); offset += part.length; }
+  return bytes;
+}
+export function b64(bytes) {
+  let binary = '';
+  for (let start = 0; start < bytes.length; start += 0x4000) {
+    binary += String.fromCharCode(...bytes.subarray(start, start + 0x4000));
+  }
+  return btoa(binary);
+}
 export function unb64(text) {
   const normalized = text.trim().replace(/-/g, '+').replace(/_/g, '/');
   if (!/^[A-Za-z0-9+/]*={0,2}$/.test(normalized)) throw Error('无效的 Base64 数据');

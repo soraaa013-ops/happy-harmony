@@ -1,0 +1,158 @@
+/* Measurements follow Happy Android FlatRowSpec, ChatHeader and ChatComposer. */
+#workspace {
+  --classic-ground: var(--surface, #fff);
+  --classic-soft: #f4f4f5;
+  --classic-selected: #ededf0;
+  --classic-icon: #252529;
+  --classic-rule: #e8e8ea;
+  min-width: 0;
+}
+:root[data-palette=dark] #workspace {
+  --classic-ground: #131315;
+  --classic-soft: #232326;
+  --classic-selected: #303035;
+  --classic-icon: #f1f1f3;
+  --classic-rule: #323235;
+}
+#workspace .layout {
+  display: grid;
+  grid-template-columns: minmax(232px,32%) minmax(0,1fr);
+  gap: 0;
+  height: var(--classic-height, calc(100dvh - var(--tab-height,60px)));
+  min-height: 0;
+  background: var(--classic-ground);
+}
+#classic-home { display: flex; flex-direction: column; min-height: 0; min-width: 0; border-right: 1px solid var(--classic-rule); }
+#workspace .toolbar, #workspace .chat-head, .classic-sheet-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  min-height: 62px; padding: 8px 12px; flex: 0 0 auto;
+}
+#workspace .toolbar h2 { line-height: 1.2; font-family: inherit; font-size: 21px; font-weight: 650; margin: 0 0 0 4px; letter-spacing: -.03em; }
+#workspace #count { font: inherit; font-size: 13px; font-weight: 500; background: transparent; color: var(--subtle); padding: 0; vertical-align: middle; }
+.classic-actions, #workspace .compose-bottom { display: flex; align-items: center; gap: 2px; }
+#workspace [data-icon] { display: inline-flex; align-items: center; justify-content: center; appearance: none; flex: 0 0 auto; width: 42px; height: 42px; padding: 0; background: transparent; color: var(--classic-icon); border: 0; border-radius: 50%; cursor: pointer; margin: 0; }
+#workspace [data-icon]:hover, #workspace [data-icon]:focus-visible { background: var(--classic-selected); }
+#workspace [data-icon] svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#workspace [data-icon=more] svg { stroke-width: 3.1; }
+#classic-filter { padding: 0 16px 6px; }
+#workspace #session-filter { font: inherit; font-size: 15px; color: var(--ink); height: 42px; margin: 0; border: 0; border-radius: 12px; background: var(--classic-soft); }
+#workspace #sessions { max-height: none; flex: 1; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; }
+#workspace .session { position: relative; display: flex; flex: none; align-items: center; width: 100%; min-width: 0; gap: 12px; padding: 10px 16px; border: 0; border-radius: 0; background: transparent; text-align: start; color: var(--ink); }
+#workspace .session::after { content: ''; position: absolute; bottom: 0; left: 68px; right: 0; height: 1px; background: var(--classic-rule); }
+#workspace .session:hover, #workspace .session.selected { background: var(--classic-selected); }
+.classic-avatar {
+  flex: 0 0 40px; width: 40px; height: 40px; overflow: hidden; border-radius: 50%;
+  background: radial-gradient(ellipse at 33% 15%, hsl(calc(var(--hue) + 60), 91%, 71%), transparent 60%),
+    radial-gradient(ellipse at 55% 77%, hsl(calc(var(--hue) + 245), 94%, 35%), transparent 44%),
+    linear-gradient(var(--tilt), hsl(var(--hue), 81%, 63%), hsl(calc(var(--hue) + 100), 94%, 49%));
+}
+#workspace .session.offline .classic-avatar { filter: grayscale(1); opacity: .55; }
+#workspace .session.offline .classic-session-copy { color: var(--subtle); }
+#workspace .classic-session-copy { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+#workspace .classic-session-copy > * { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; margin: 0; }
+#workspace .classic-session-copy strong { font-size: 17px; line-height: 22px; font-weight: 600; }
+#workspace .classic-session-copy > span { font-size: 15px; line-height: 20px; color: var(--subtle); }
+#workspace .classic-session-copy small { font-size: 13px; line-height: 18px; color: var(--subtle); }
+.classic-awaiting { width: 8px; height: 8px; border-radius: 50%; align-self: flex-start; margin-top: 7px; background: #d98024; }
+.classic-home-foot { display: flex; padding: 8px 12px; justify-content: flex-end; }
+#workspace #classic-call { width: auto; height: 42px; gap: 8px; font-size: 13px; background: var(--classic-soft); border-radius: 18px; padding-inline: 12px; }
+#workspace #chat { min-width: 0; min-height: 0; border: 0; border-radius: 0; background: var(--classic-ground); display: flex; flex-direction: column; overflow: hidden; }
+#workspace .chat-head { border: 0; background: var(--classic-ground); justify-content: flex-start; }
+#workspace .chat-head .classic-chat-heading { flex: 1; min-width: 0; text-align: start; padding: 4px; background: transparent; border: 0; color: var(--ink); }
+#workspace #title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: inherit; font-size: 17px; line-height: 22px; font-weight: 600; margin: 0; letter-spacing: -.02em; }
+#workspace .chat-head small { font-size: 12px; line-height: 17px; }
+#workspace #back { display: none; }
+#workspace #messages { flex: 1; height: auto; min-height: 0; overflow: auto; padding: 8px clamp(16px,3vw,36px); overscroll-behavior: contain; scroll-behavior: auto; }
+#workspace .empty { margin: auto; padding: 40px 20px; font-size: 14px; text-align: center; color: var(--subtle); }
+#workspace #messages:has(> .empty:only-child) { display: flex; align-items: center; justify-content: center; }
+#workspace .message { box-sizing: border-box; position: relative; overflow-wrap: anywhere; min-width: 0; width: fit-content; max-width: 100%; border: 0; border-radius: 0; background: transparent; color: var(--ink); padding: 0; margin: 12px 0 16px; }
+#workspace .message.user { max-width: 86%; margin-left: auto; border-radius: 17px; background: var(--account-bubble,var(--classic-soft)); padding: 10px 14px 6px; }
+:root[data-palette=dark] #workspace .message.user { color: var(--ink); background: var(--classic-selected); }
+#workspace .message pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; margin: 0; }
+#workspace .message > pre, #workspace .message .markdown { font-family: inherit; font-size: var(--message-size,16px); line-height: 1.55; }
+#workspace .message > .markdown pre { overflow: auto; border-radius: 10px; padding: 12px; background: var(--classic-soft); }
+#workspace .message .markdown code { font-family: ui-monospace, monospace; padding: .15em .3em; border-radius: .25em; background: var(--classic-soft); display: inline; font-size: .9em; }
+#workspace .message .markdown pre code { white-space: pre; display: block; }
+#workspace .message .markdown ul, #workspace .message .markdown ol { padding-inline-start: 1.4em; }
+#workspace .message-actions { margin: 2px 0 0; border: 0; padding: 0; }
+#workspace .message-actions > summary { list-style: none; display: flex; align-items: center; justify-content: center; min-height: 28px; width: 42px; font-size: 0; color: var(--subtle); }
+#workspace .message-actions > summary::-webkit-details-marker { display: none; }
+#workspace .message-actions > summary::before { content: '···'; font: bold 18px/1 sans-serif; letter-spacing: 1px; }
+#workspace .message.user .message-actions > summary { margin-left: auto; }
+#workspace .message-actions[open] { min-width: min(210px, 100%); }
+#workspace .message-actions pre, #workspace .classic-tool-record pre { padding: 8px; overflow: auto; max-height: 240px; background: var(--classic-soft); font: 12px/1.5 ui-monospace,monospace; }
+#workspace .classic-tool-record { min-width: 160px; margin: 0; padding: 10px 12px; border: 0; background: var(--classic-soft); border-radius: 12px; }
+#workspace .classic-tool-record summary { color: var(--ink); font-size: 14px; overflow-wrap: anywhere; }
+#workspace .classic-activity > pre { font-size: 13px; color: var(--subtle); }
+#workspace #permissions { flex: 0 1 auto; max-height: 31%; overflow: auto; }
+#workspace .permission { border: 1px solid var(--classic-rule); border-radius: 16px; background: var(--classic-soft); padding: 12px 14px; margin: 4px 12px; color: var(--ink); }
+#workspace .permission strong { font-size: 15px; }
+#workspace .permission details { border: 0; margin: 5px 0; padding: 0; }
+#workspace .permission summary { font-size: 14px; font-family: ui-monospace,monospace; }
+#workspace .permission pre { padding: 8px; overflow: auto; overflow-wrap: anywhere; max-height: 110px; }
+.classic-permission-actions { display: flex; gap: 8px; }
+#workspace .classic-permission-actions button { margin: 3px 0 0; border-radius: 12px; padding: 8px 20px; }
+#workspace .classic-permission-actions button:last-child { color: var(--classic-ground); border-color: var(--classic-icon); background: var(--classic-icon); }
+#workspace #composer { flex: 0 0 auto; padding: 4px 8px max(8px,env(safe-area-inset-bottom)); border: 0; }
+.classic-compose-box { border-radius: 27px; background: var(--classic-soft); padding: 5px 6px; }
+#workspace #draft { display: block; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; line-height: 24px; width: 100%; resize: none; min-height: 44px; max-height: 120px; padding: 10px 12px; }
+#workspace .compose-bottom { justify-content: flex-start; padding: 0; margin: 0; }
+#workspace #classic-model { margin-inline-start: auto; font-size: 13px; border: 0; background: transparent; border-radius: 16px; padding: 4px 8px; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#workspace #classic-model::after { content: '⌄'; color: var(--subtle); margin-inline-start: 4px; }
+#workspace #picture-label { position: relative; overflow: hidden; }
+#workspace #picture { position: absolute; inset: 0; opacity: 0; cursor: pointer; padding: 0; }
+#workspace #picture-label:focus-within { outline: 2px solid var(--classic-icon); outline-offset: -2px; }
+#workspace #stop { margin-inline-start: auto; }
+#workspace #stop svg { width: 17px; height: 17px; fill: currentColor; }
+#workspace #send { margin-inline-start: auto; background: var(--classic-icon); color: var(--classic-ground); }
+#workspace #classic-model:not([hidden]) ~ #stop, #workspace #classic-model:not([hidden]) ~ #send, #workspace #stop:not([hidden]) + #send { margin-inline-start: 2px; }
+#workspace #send:disabled { opacity: .32; }
+#workspace #send-status { display: block; font-size: 11px; line-height: 16px; color: var(--subtle); text-align: start; margin: 0 16px 4px; }
+#workspace #send-status:not(:empty)::before { display: inline-block; content: ""; width: 6px; height: 6px; border-radius: 50%; margin-inline-end: 6px; background: currentColor; }
+#workspace #send-status:empty, #workspace #chat:not(.has-session) #composer, #workspace #chat:not(.has-session) .chat-head { display: none; }
+#workspace #classic-sheet {
+  width: min(550px,calc(100vw - 32px)); max-width: 100%; max-height: min(82dvh,820px); padding: 0;
+  background: var(--classic-ground); color: var(--ink); border: 1px solid var(--classic-rule); border-radius: 22px; box-shadow: 0 12px 44px #0002; overflow: hidden;
+}
+#workspace #classic-sheet[open] { display: flex; flex-direction: column; }
+#classic-sheet::backdrop { background: rgb(0 0 0 /.3); }
+.classic-sheet-head { border-bottom: 1px solid var(--classic-rule); padding-inline-start: 20px; }
+.classic-sheet-head h2 { margin: 0; font-size: 17px; font-family: inherit; }
+#classic-sheet-body { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 4px 18px 22px; }
+#classic-sheet-body > details, #classic-sheet-body #session-files, #classic-sheet-body #session-files > details { border: 0 !important; padding: 0 !important; margin: 0; }
+#classic-sheet-body > details > summary, #classic-sheet-body #session-files > details > summary { display: none; }
+#classic-sheet-body input:not([type=checkbox]), #classic-sheet-body select { width: 100%; min-height: 42px; font: inherit; font-size: 15px; background: var(--classic-soft); border: 0; padding: 9px 12px; border-radius: 10px; color: var(--ink); }
+#classic-sheet-body input[type=checkbox] { width: auto; }
+#classic-sheet-body button { margin: 7px 4px 2px 0; }
+#classic-sheet-body pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  #workspace .layout { display: flex; height: var(--classic-height,calc(100dvh - var(--tab-height,60px))); }
+  #classic-home { flex: 1; border: 0; }
+  #workspace #chat { display: none; }
+  #workspace.chat-open #classic-home { display: none; }
+  #workspace.chat-open #chat { display: flex; flex: 1; }
+  #workspace #back { display: flex; }
+  #workspace .toolbar, #workspace .chat-head { padding: 4px 8px; min-height: 54px; }
+  #workspace .toolbar h2 { margin-inline-start: 8px; }
+  #workspace #messages { padding-inline: 16px; min-height: 0; }
+  #workspace #classic-sheet { width: 100%; margin: auto 0 0; max-height: 86dvh; border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+}
+#classic-sheet-notice { padding: 8px 18px; background: var(--classic-soft); color: var(--ink); font-size: 14px; }
+#classic-sheet-body .ongoing-call { padding: 8px 0; background: var(--classic-ground); }
+@supports (background: color-mix(in srgb, white, black)) {
+  :root[data-palette=dark] #workspace .message.user { background: color-mix(in srgb,var(--classic-ground) 84%,var(--account-bubble,#aaa)); }
+}
+
+#workspace #classic-add-menu [data-icon] { position: relative; display: flex; width: 100%; min-height: 48px; justify-content: flex-start; padding: 8px 12px; gap: 12px; border: 0; border-bottom: 1px solid var(--classic-rule); border-radius: 0; font-size: 16px; }
+.classic-session-row { display: flex; flex: none; overflow: hidden; min-width: 0; }
+#workspace .classic-session-row > .session { flex: 1; touch-action: pan-y; background-color: var(--classic-ground); }
+#workspace .classic-session-row > .session:is(.selected,:hover) { background-color: var(--classic-selected); }
+#workspace .classic-swipe-archive { color: white; border: 0; border-radius: 0; background: #555960; padding-inline: 12px; font-size: 14px; }
+#workspace #photo-editor:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 4px 6px; }
+#workspace .classic-attachment { display: flex; align-items: center; gap: 8px; border-radius: 12px; padding: 4px; background: var(--classic-soft); min-width: 0; max-width: 100%; }
+.classic-attachment img { width: 36px; height: 36px; object-fit: cover; border-radius: 8px; }
+.classic-attachment span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 42vw; font-size: 13px; }
+#workspace .classic-attachment button { width: 36px; height: 36px; }
+#workspace #photo-editor > [data-open] { border: 0; font-size: 13px; border-radius: 18px; background: var(--classic-soft); }
+
+#messages .older-messages {display:block; margin:6px auto 12px; min-height:44px; background:var(--classic-soft); color:var(--ink);}

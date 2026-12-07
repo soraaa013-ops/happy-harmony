@@ -11,5 +11,18 @@
     "packages/happy-android/app/src/main/kotlin/com/slopus/happy/sync/SyncApi.kt",
     "packages/happy-android/app/src/main/kotlin/com/slopus/happy/sync/MessageSender.kt",
     "packages/happy-android/app/src/main/kotlin/com/slopus/happy/sync/RpcClient.kt"
-  ]
+  ],
+  "mobileUiBaseline": "5ec079083202ce057d9762b9d2a2e8c9ff94975d",
+  "latestMobileReview": {
+    "commit": "9c627dd71e3499f0faad3bb984a7581beef4e2d5",
+    "date": "2026-12-07",
+    "scope": [
+      "welcome scan shortcut",
+      "agent configuration changes",
+      "team message authors",
+      "archiving agents",
+      "activity and messaging",
+      "channel and DM bubbles, separators and attachments"
+    ]
+  }
 }

@@ -1,0 +1,40 @@
+name: 报告问题
+description: 提供复现步骤、运行环境和可公开的排查信息
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: 运行环境
+      description: 填写 Happy Harmony 版本或提交编号，以及鸿蒙版本和机型。浏览器预览问题可填写系统和浏览器版本。
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: 使用的连接
+      options:
+        - 经典 Happy CLI / relay
+        - Happy Agent / HTTPS
+        - Happy Agent / Tailcat
+        - Happy Cloud / 团队
+        - 本机安装或离线演示
+        - 其他或尚未连接
+  - type: input
+    id: backend
+    attributes:
+      label: Happy CLI 或 Agent 版本
+      description: 若涉及连接，可附上服务器端工具的版本。
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 如何复现
+      description: 从打开哪个页面开始？按什么顺序操作？
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期和实际结果
+      description: 可附上已脱敏的截图或错误提示。请遮盖配对二维码、恢复密钥、令牌、私有会话及项目内容。
+    validations:
+      required: true

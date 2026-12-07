@@ -1,1 +1,9 @@
-{"src":["pages/Index"]}
+{
+  "src": [
+    "pages/Index",
+    "pages/ArtifactPage",
+    "pages/LivePage",
+    "pages/OfficialPage",
+    "pages/DiagramPage"
+  ]
+}

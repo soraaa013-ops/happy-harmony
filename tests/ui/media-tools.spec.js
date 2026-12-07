@@ -1,0 +1,42 @@
+import {test,expect} from '@playwright/test';
+import {buildSync} from 'esbuild';
+
+test('标注、裁剪、撤销和多图选择，流式媒体仅请求播放器所需区段',async({page})=>{
+  await page.goto('about:blank');
+  await page.addScriptTag({content:buildSync({stdin:{resolveDir:process.cwd(),contents:`
+    import {mountPhotoEditor} from './client/src/photo-editor.js';
+    import {streamMedia} from './client/src/stream-media.js';
+    document.body.innerHTML='<input id="photos" multiple type="file"><div id="edit"></div>';
+    const picker=document.querySelector('#photos');
+    window.editor=mountPhotoEditor(picker,document.querySelector('#edit'),()=>{});
+    const source=document.createElement('canvas');source.width=40;source.height=20;
+    source.getContext('2d').fillRect(0,0,40,20);
+    source.toBlob(blob=>{const files=new DataTransfer();
+      for(const name of ['a','b']) files.items.add(new File([blob],name+'.png',{type:'image/png'}));
+      picker.files=files.files;picker.dispatchEvent(new Event('change'));});
+    window.HarmonyRandom={mediaRegister(id){window.streamId=id;},mediaClose(){window.mediaDisposed=true;},mediaFinish(key,data){window.streamAnswer={key,data};}};
+    const video=streamMedia('测试视频','video/mp4',1048576,async headers=>{window.segment=headers.Range;return new Uint8Array([3,4,5]);});
+    document.body.append(video);
+  `},write:false,bundle:true}).outputFiles[0].text});
+  await page.getByLabel('编辑哪张图片').selectOption('1');
+  await page.getByRole('button',{name:'编辑图片',exact:true}).click();
+  const canvas=page.locator('#edit canvas');
+  await expect(canvas).toHaveAttribute('width','40');
+  await page.getByRole('button',{name:'左转 90°'}).click();await expect(canvas).toHaveAttribute('width','20');
+  await page.getByRole('button',{name:'撤销'}).click();await expect(canvas).toHaveAttribute('width','40');
+  await page.getByRole('button',{name:'重做'}).click();await expect(canvas).toHaveAttribute('width','20');
+  await page.locator('[data-tool]').selectOption('crop');
+  const bounds=await canvas.boundingBox();
+  await page.mouse.move(bounds.x+1,bounds.y+1);await page.mouse.down();
+  await page.mouse.move(bounds.x+13,bounds.y+15);await page.mouse.up();
+  await expect(canvas).toHaveAttribute('width','12');
+  await page.getByRole('button',{name:'应用',exact:true}).click();
+  await expect.poll(()=>page.evaluate(async()=>{const [a,b]=window.editor.files();const first=await createImageBitmap(a),second=await createImageBitmap(b);
+    const widths=[first.width,second.width];first.close();second.close();return widths;})).toEqual([40,12]);
+  await page.route('https://happy-media.invalid/**',()=>{});
+  await page.getByRole('button',{name:'测试视频'}).click();
+  await page.evaluate(()=>window.dispatchEvent(new CustomEvent('harmony-media-range',{detail:{key:9,id:window.streamId,start:100,end:102}})));
+  await expect.poll(()=>page.evaluate(()=>[window.segment,window.streamAnswer])).toEqual(['bytes=100-102',{key:9,data:'AwQF'}]);
+  await page.evaluate(()=>document.querySelector('video').remove());
+  await expect.poll(()=>page.evaluate(()=>window.mediaDisposed)).toBe(true);
+});

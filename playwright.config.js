@@ -1,7 +1,9 @@
 import { defineConfig } from '@playwright/test';
+const port = process.env.PORT || '5173';
+const baseURL = `http://127.0.0.1:${port}`;
 export default defineConfig({
   testDir: './tests/ui',
-  use: { baseURL: 'http://127.0.0.1:5173', headless: true },
-  webServer: { command: 'node scripts/dev.mjs', url: 'http://127.0.0.1:5173', reuseExistingServer: false },
+  use: { baseURL, headless: true },
+  webServer: { command: 'node scripts/dev.mjs', url: baseURL, reuseExistingServer: false },
   reporter: 'list'
 });

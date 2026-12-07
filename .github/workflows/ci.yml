@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - run: npm ci
+      - name: Test and build the bundled client
+        run: npm run check
+      - name: Check the committed ArkWeb resources
+        run: git diff --exit-code --stat -- harmony/entry/src/main/resources/rawfile
+      - name: Test the optional purchase verifier
+        run: GO111MODULE=off go test ./scripts/iap
+      - name: Build and verify the DevEco source archive
+        run: |
+          python3 scripts/package-device.py
+          python3 scripts/package-device.py --verify artifacts/happy-harmony-device-project.zip
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser interaction tests
+        run: npm run test:ui -- --workers=2 --ignore-snapshots

@@ -1,0 +1,54 @@
+#agent-hub .team-messaging { margin:0 auto; max-width:720px; min-width:0; }
+#agent-hub .team-messaging .agent-toolbar { flex-wrap:wrap; }
+#agent-hub .team-messaging h3 { overflow-wrap:anywhere; }
+#agent-hub .team-messaging > section { padding:0 8px 12px; }
+#agent-hub .team-messaging button { min-height:44px; }
+#agent-hub .team-messaging details label:has(input[type="checkbox"]) { display:flex;align-items:center;gap:8px;min-height:44px; }
+#agent-hub .team-messaging input[type="checkbox"] { width:auto; min-width:1em; }
+#agent-hub .team-messaging[data-page="chat"] { position:fixed;inset:0;z-index:10;max-width:760px;height:100dvh;display:flex;flex-direction:column;background:var(--agent-surface);padding:env(safe-area-inset-top,0px) 12px max(8px,env(safe-area-inset-bottom,0px)); }
+#agent-hub .team-messaging[data-page="chat"] > section { display:flex;flex-direction:column;flex:1;min-height:0;padding:0; }
+#agent-hub .channel-log { flex:1;min-height:0;overflow:auto;overflow-anchor:none;overscroll-behavior:contain; }
+#agent-hub .channel-post strong,#agent-hub .channel-post summary { font-size:13px;color:var(--agent-text-muted); }
+#agent-hub .channel-post p { white-space:pre-wrap;margin:4px 0; }
+#agent-hub .channel-post details { padding:0;margin:0;border:0; }
+#agent-hub .channel-composer textarea { width:100%;resize:vertical;min-height:44px; }
+#agent-hub .channel-post { padding:0; margin:10px 0; width:100%; display:flow-root; overflow-wrap:anywhere; }
+#agent-hub .channel-post > :is(.markdown,p,.channel-file) { width:fit-content; max-width:85%; background:var(--agent-card); border-radius:14px; padding:8px 12px; margin:2px 0; }
+#agent-hub .channel-post.own > :is(.markdown,p,.channel-file) { margin-inline-start:auto; background:var(--agent-highlight); }
+#agent-hub .channel-post.own > :is(details,time,small) { text-align:end; }
+#agent-hub .channel-post time { display:block; font-size:12px; color:var(--agent-text-muted); }
+#agent-hub .channel-post.continued { margin-top:2px; }
+#agent-hub .channel-divider { display:grid; justify-items:center; gap:4px; margin:12px auto; }
+#agent-hub .channel-divider span { font-size:12px; border-radius:16px; padding:4px 12px; background:var(--agent-card); }
+#agent-hub .channel-divider .unread { font-weight:600; color:var(--agent-text); }
+#agent-hub .channel-picks > div { display:flex; gap:8px; align-items:center; overflow-wrap:anywhere; }
+#agent-hub .channel-file-picker { position:relative; display:inline-flex; align-items:center; min-height:44px; padding:0 12px; cursor:pointer; font-weight:600; }
+#agent-hub .channel-file-picker input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+#agent-hub .channel-file-picker:focus-within { outline:2px solid currentColor; border-radius:8px; }
+#agent-hub .channel-post mark { color:inherit; background:var(--agent-highlight); border-radius:3px; font-weight:600; }
+#agent-hub .team-messaging[data-page="chat"] > .agent-toolbar { flex-wrap:nowrap; gap:2px; border-bottom:1px solid var(--line); }
+#agent-hub .team-messaging[data-page="chat"] > .agent-toolbar h3 { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+#agent-hub .team-messaging[data-page="chat"] > .agent-toolbar button { font-size:20px; }
+#agent-hub .team-messaging[data-page="chat"] > .agent-status:empty { display:none; }
+#agent-hub .channel-post > details { display:inline-block; vertical-align:middle; color:var(--agent-text-muted); }
+#agent-hub .channel-post > details[open] { display:block; }
+#agent-hub .channel-post > details:not([open]) summary { font-size:0; padding:0; min-height:24px; min-width:32px; text-align:center; list-style:none; }
+#agent-hub .channel-post > details:not([open]) summary::after { content:'•••'; font-size:12px; letter-spacing:1px; }
+#agent-hub .channel-post > time { display:inline; vertical-align:middle; margin-inline:4px; }
+#agent-hub .channel-post.own { text-align:end; }
+#agent-hub .channel-post .markdown { text-align:start; }
+#agent-hub .channel-post .markdown p { margin:0; }
+#agent-hub .channel-post .markdown :not(pre) > code { display:inline; padding:1px 4px; border-radius:4px; white-space:break-spaces; }
+#agent-hub .channel-post small { display:block; font-size:12px; color:var(--agent-text-muted); }
+#agent-hub .channel-composer { background:var(--agent-card); max-height:45dvh; overflow:auto; display:grid; grid-template-columns:auto auto 1fr; align-items:center; gap:2px 6px; border:1px solid var(--line); border-radius:20px; padding:6px 8px; }
+#agent-hub .channel-input { grid-column:1/-1; margin:0; font-size:0; }
+#agent-hub .channel-input textarea { margin:0; font:inherit; font-size:16px; resize:none; color:var(--ink); min-height:44px; border:0; background:transparent; }
+#agent-hub .channel-mentions { grid-row:3; grid-column:1; }
+#agent-hub .channel-mentions:has([open]) { grid-column:1/-1; grid-row:4; }
+#agent-hub .channel-mentions details { margin:0; padding:0; border:0; }
+#agent-hub .channel-mentions summary { margin:0; padding:0 4px; font-size:14px; min-height:44px; display:flex; align-items:center; }
+#agent-hub .channel-file-picker { grid-row:3; grid-column:2; padding:0 4px; margin:0; font-size:14px; }
+#agent-hub .channel-picks { grid-column:1/-1; grid-row:2; }
+#agent-hub .channel-send { grid-column:3; grid-row:3; justify-self:end; margin:0; border:0; background:var(--ink); color:var(--agent-surface); border-radius:24px; padding:0 16px; font-weight:600; }
+#agent-hub .channel-outgoing[hidden] { display:none; }
+#agent-hub .channel-outgoing { opacity:.8; }

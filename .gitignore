@@ -11,3 +11,17 @@ node_modules/
 *.log
 playwright-report/
 test-results/
+
+.demo/
+artifacts/
+.release/
+__pycache__/
+
+# Local maintainer handoff, environment configuration and signing material.
+/HANDOFF.md
+.env
+.env.*
+*.csr
+*.pfx
+*.jks
+keystore.password

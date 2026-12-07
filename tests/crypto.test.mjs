@@ -44,3 +44,8 @@ test('recovery key parsing accepts base64url dashes and Happy base32 backup', ()
   assert.deepEqual(parseSecret('AAAAA-AAAAA-AAAAA-AAAAA-AAAAA-AAAAA-AAAAA-AAAAA-AAAAA-AAAAA-AA'), new Uint8Array(32));
   assert.throws(() => parseSecret('not a secret'));
 });
+test('large tool payloads round-trip without overflowing the JavaScript stack', () => {
+  const account = new AccountCrypto(secret);
+  const value = { patch: '新增一行代码\n'.repeat(30000) };
+  assert.deepEqual(account.decrypt(account.encrypt(value, secret), secret), value);
+});

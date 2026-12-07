@@ -1,0 +1,4 @@
+# These bundles contain generated code, including verbatim third-party audio worklets.
+harmony/entry/src/main/resources/rawfile/app.js linguist-generated=true whitespace=-blank-at-eol
+harmony/entry/src/main/resources/rawfile/tailcat-runtime.js linguist-generated=true -diff
+harmony/entry/src/main/resources/rawfile/mermaid.min.js linguist-generated=true -diff
