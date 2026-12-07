@@ -26,6 +26,10 @@ jobs:
           node-version: '22'
           package-manager-cache: false
 
+      - name: Install ripgrep for the file search integration test
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ripgrep
       - run: npm ci
       - name: Test and build the bundled client
         run: npm run check

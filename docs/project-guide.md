@@ -46,7 +46,7 @@ Happy Harmony 是给 HarmonyOS 用户使用的独立开源 Happy 客户端。服
 
 ## 开发、构建与测试
 
-在 Linux 上使用 Node.js 22、npm 和 Python 3.9 或以上版本。从新克隆的仓库根目录执行以下命令可启动本地预览。
+在 Linux 上使用 Node.js 22、npm、Git、ripgrep 和 Python 3.9 或以上版本。从新克隆的仓库根目录执行以下命令可启动本地预览。
 
 ```bash
 git clone https://github.com/soraaa013-ops/happy-harmony.git

@@ -39,7 +39,7 @@
 
 ## 开发与验证
 
-在 Linux 开发环境准备 Node.js 22、npm 和 Python 3.9 或以上版本。首次安装依赖和 Chromium 需要联网。Web 预览、单元测试及默认浏览器测试都使用项目内代码或本地测试数据。
+在 Linux 开发环境准备 Node.js 22、npm、Git、ripgrep 和 Python 3.9 或以上版本。首次安装依赖和 Chromium 需要联网。Web 预览、单元测试及默认浏览器测试都使用项目内代码或本地测试数据。
 
 ```bash
 npm ci

@@ -4,7 +4,7 @@
 
 ## 本地开发
 
-准备 Node.js 22、npm 和 Python 3.9 或以上版本，在项目根目录执行以下命令。
+准备 Node.js 22、npm、Git、ripgrep 和 Python 3.9 或以上版本，在项目根目录执行以下命令。
 
 ```bash
 npm ci
