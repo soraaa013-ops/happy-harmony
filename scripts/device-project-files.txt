@@ -158,6 +158,7 @@ docs/ui-parity.md
 docs/upstream-license.txt
 docs/upstream.json
 docs/validation.md
+docs/weekly-device-e2e.md
 harmony/AppScope/app.json5
 harmony/AppScope/resources/base/element/string.json
 harmony/AppScope/resources/base/media/app_icon.svg
@@ -242,6 +243,7 @@ scripts/push/log-events.mjs
 scripts/release_artifacts.py
 scripts/sign-release.py
 scripts/start-codex.sh
+scripts/start-engine.sh
 scripts/store-assets.mjs
 tests/account-api.test.mjs
 tests/agent-connection.test.mjs

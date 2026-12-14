@@ -7,6 +7,7 @@
 | 功能 | 鸿蒙版当前覆盖 | 验证或已知差距 |
 | --- | --- | --- |
 | 传统 CLI 登录 | 终端扫码授权、关联已有设备、恢复密钥、账户备份和退出 | 在真实 relay 与 Codex 上验证过两个方向的配对。原生扫描器与资产库待真机 |
+| 经典开发助手 | Codex、Claude Code，以及服务器声明可用的 Antigravity、Gemini 和 OpenClaw。新建会话使用机器发布的助手标识，已有会话按引擎展示。 | 每个引擎的登录、投递、模型回复和写文件结果分别记在[本周验收](weekly-device-e2e.md)和[实测记录](validation.md)。 |
 | 机器与会话 | 机器列表、远程启动、恢复、重命名、结束、归档、删除、分支、模型与权限设置 | 实测从手机协议创建、发现和结束独立 Codex 会话。分支等操作要求目标 daemon 支持相应 RPC |
 | 经典 Rig 项目与新工作区 | 从机器已发布的项目和工作区启动会话，在支持 worktrees 的机器创建新工作区，选择其发布的模型、权限和推理强度 | 浏览器协议测试验证实际按钮、pending 重试使用同一 clientRequestId 以及打开会话。真实 Rig 机器待验。独立 Agent 的手机客户端未提供注册目录、克隆或归档项目的 HTTP 管理入口。[手机端启动协议](https://github.com/slopus/happy/blob/5ec079083202ce057d9762b9d2a2e8c9ff94975d/packages/happy-android/app/src/main/kotlin/com/slopus/happy/sync/MachineOps.kt) |
 | 开发对话 | 按会话隔离的加密收发和重试、回执丢失后的历史核对、工具审批、工具输出、停止、失败回合重跑、历史搜索、Markdown、设备加密草稿、离线 Mermaid 图表。Agent 对命令、文件差异、检索、提问、子任务和终端输入有专用视图 | 真实 Codex 已在服务器写出指定文件。差异视图、失败回合重跑经浏览器协议测试。部分历史工具仍以通用明细显示 |

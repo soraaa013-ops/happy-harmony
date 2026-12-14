@@ -2,7 +2,9 @@
 
 Happy Harmony 是给 HarmonyOS 用户使用的独立开源 Happy 客户端。服务器上的 Codex 拥有工作目录和开发工具，手机负责下达任务、查看改动、审批操作和接收结果。项目使用 MIT 许可证，由社区独立维护，与 Happy Engineering 和华为没有官方隶属关系。
 
-**当前版本为 0.4.2，构建号 1000005。** 可从源码构建 Release HAP 和 App Pack，个人用户可通过 DevEco Studio 为自己的手机签名安装。服务器验收已覆盖从终端二维码到真实 Codex 写文件的链路，鸿蒙真机验收和 AppGallery 上架仍待完成。[验证记录](validation.md)
+**当前版本为 0.4.3，构建号 1000006。** 可从源码构建 Release HAP 和 App Pack，个人用户可通过 DevEco Studio 为自己的手机签名安装。服务器验收已覆盖从终端二维码到真实 Codex 写文件的链路，鸿蒙真机验收和 AppGallery 上架仍待完成。[验证记录](validation.md)
+
+本周对 Codex、Claude Code、Antigravity 分开验收，逐项记录后端登录、扫码、模型回复和服务器文件比对。[多引擎真机验收](weekly-device-e2e.md)
 
 ## 第一次从手机开发
 

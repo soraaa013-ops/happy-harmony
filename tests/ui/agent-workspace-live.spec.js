@@ -42,7 +42,7 @@ function localTransport(state, token) {
     });
 }
 
-test('真实 Happy Agent 的文档、待办、Vault、日历、监控和分段附件', async ({ page }) => {
+test('真实 Happy Agent 的文档、待办、Vault、日历、监控和分段附件', {tag:'@live'}, async ({ page }) => {
   const binary = process.env.HH_WORKSPACE_AGENT_BINARY;
   test.skip(!binary || process.platform === 'win32', '提供 Happy Agent 官包的绝对可执行路径以运行此项');
   test.setTimeout(150000);
@@ -157,6 +157,8 @@ test('真实 Happy Agent 的文档、待办、Vault、日历、监控和分段�
     await button('编辑当前文档').click();
     await expect(page.getByLabel('第 2 行第 1 格')).toHaveValue('表格回归');
     await expect(page.getByLabel('第 1 行第 1 格')).toHaveValue('交付项');
+    // The Agent socket stays reachable without a default internet route.
+    await page.evaluate(()=>Object.defineProperty(navigator,'onLine',{configurable:true,get:()=>false}));
     const peer=await page.context().newPage();
     try {
       await peer.exposeFunction('workspaceAgent',browserRequest);

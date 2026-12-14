@@ -6,14 +6,14 @@ const snapshot = {animations:'disabled',maxDiffPixelRatio:.001};
 const relay = 'https://classic-navigation.example';
 const secret = new Uint8Array(32).fill(32);
 
-async function openFixture(page) {
+async function openFixture(page, {machines=[],flavor='codex'} = {}) {
   const crypto = new AccountCrypto(secret), calls = [];
   let approved = false;
   await page.addInitScript(({relay, key}) => {
     window.HarmonyRandom = { loadServer: () => relay, loadAccount: () => key, saveAccount: () => true };
   }, {relay, key:b64url(secret)});
   const sessions = () => [
-    {id:'active',active:true,metadata:crypto.encrypt({name:'审查分支',flavor:'codex',path:'/work/harmony',host:'devbox',modelMode:'gpt-5'}),
+    {id:'active',active:true,metadata:crypto.encrypt({name:'审查分支',flavor,path:'/work/harmony',host:'devbox',modelMode:'gpt-5'}),
       agentState:crypto.encrypt({requests:approved ? {} : {review:{tool:'exec_command',arguments:{cmd:'pwd'}}}})},
     {id:'past',active:false,metadata:crypto.encrypt({name:'离线会话',path:'/work/archive'})}
   ];
@@ -28,7 +28,7 @@ async function openFixture(page) {
       case '/v1/auth': json={token:'fixture'}; break;
       case '/v1/account/settings': json={settings:null,settingsVersion:0}; break;
       case '/v2/sessions': json={sessions:sessions(),hasNext:false}; break;
-      case '/v1/machines': json=[]; break;
+      case '/v1/machines': json=machines.map(({id,metadata})=>({id,active:true,metadata:crypto.encrypt(metadata)})); break;
       case '/v3/sessions/active/messages':
         json={messages:records.filter(record => record.seq>Number(url.searchParams.get('after_seq'))),hasMore:false}; break;
       default: return route.abort();
@@ -45,7 +45,9 @@ async function openFixture(page) {
       if (event!=='rpc-call') return;
       calls.push([data.method,crypto.decrypt(data.params)]);
       if (data.method==='active:permission') approved=true;
-      const output = data.method==='active:listDirectory' ? {success:true,entries:[{type:'file',name:'README.md'}]} : {};
+      let output = {};
+      if (data.method==='active:listDirectory') output={success:true,entries:[{type:'file',name:'README.md'}]};
+      if (data.method==='supported:spawn-happy-session') output={type:'success', sessionId:'active'};
       ws.send('43'+packet[1]+JSON.stringify([{ok:true,result:crypto.encrypt(output)}]));
     });
   });
@@ -199,4 +201,30 @@ test('经典首页侧边菜单支持键盘、边缘横扫及系统返回，聊�
   await swipe(4,150,145,150);await expect(drawer).toHaveCount(0);
   await page.evaluate(()=>window.happyGoBack());await expect(trigger).toBeVisible();
   await page.setViewportSize({width:1024,height:768});await expect(trigger).toHaveCount(0);
+});
+
+
+test('机器声明 Antigravity 后可用 agy 启动，未声明的机器不显示该项',async({page})=>{
+  const calls=await openFixture(page,{flavor:'agy',machines:[
+    {id:'supported',metadata:{host:'devbox',cliAvailability:{codex:true,agy:true}}},
+    {id:'older',metadata:{host:'oldbox'}}
+  ]});
+  await page.locator('#classic-new').click();
+  const manager=page.locator('#workspace details').filter({has:page.locator('select[data-id="machine"]')}).first();
+  const machine=manager.locator('select[data-id="machine"]'),engine=manager.locator('select[data-id="agent"]');
+  await expect(engine.locator('option[value="agy"]')).toHaveText('Antigravity');
+  await machine.selectOption('older');
+  await expect(engine.locator('option[value="agy"]')).toHaveCount(0);
+  await machine.selectOption('supported');
+  await engine.selectOption('agy');
+  await manager.locator('[data-id="path"]').fill('/work/harmony');
+  await manager.locator('[data-id="spawn"]').click();
+  await expect.poll(()=>calls.find(([method])=>method==='supported:spawn-happy-session')?.[1]).toEqual({
+    type:'spawn-in-directory',directory:'/work/harmony',agent:'agy',approvedNewDirectoryCreation:false
+  });
+  const sheet=page.locator('#classic-sheet');
+  await expect(page.locator('#session-detail')).toContainText('agy');
+  if (await sheet.isVisible()) await sheet.getByRole('button',{name:'关闭'}).click();
+  await page.locator('#classic-model').click();
+  await expect(sheet.locator('[data-id="mode"] option')).toHaveText(['跟随服务器','默认审批','跳过审批']);
 });

@@ -2,9 +2,9 @@
 
 用鸿蒙手机连接服务器上的 Happy Codex，在手机上查看开发会话、发送任务、审批工具请求和停止当前任务。应用使用 ArkUI 和随包分发的 ArkWeb 客户端，支持经典 Happy relay 和新版 Happy Agent 直连。
 
-**0.4.2 开源发行候选版** · HarmonyOS API 12+ · MIT · 独立社区项目。已在服务器实测从 Happy CLI 二维码连接真实 Codex 并写入文件。当前真机安装使用 DevEco Studio 自动签名；鸿蒙实机验收与 AppGallery 发布仍待完成。
+**0.4.3 开源发行候选版** · HarmonyOS API 12+ · MIT · 独立社区项目。已用真实 Codex 和 Antigravity 从手机界面下发任务并在服务器核对文件。Claude Code 的工具审批已通过对照测试，真实模型仍需有效的测试账号。当前真机安装使用 DevEco Studio 自动签名；鸿蒙实机验收与 AppGallery 发布仍待完成。
 
-[新电脑真机验收交接](docs/device-handoff.md) · [12 月发布交接](docs/release-week.md) · [项目手册](docs/project-guide.md) · [真机安装](docs/device-demo.md) · [完整功能与差距](docs/mobile-parity.md) · [验证记录](docs/validation.md) · [如何贡献](CONTRIBUTING.md)
+[本周多引擎真机验收与发布交接](docs/weekly-device-e2e.md) · [发布与签名](docs/commercial-release.md) · [项目手册](docs/project-guide.md) · [真机安装](docs/device-demo.md) · [完整功能与差距](docs/mobile-parity.md) · [验证记录](docs/validation.md) · [如何贡献](CONTRIBUTING.md)
 
 <p>
   <img src="tests/ui/mobile-shell.spec.js-snapshots/welcome-computer-linux.png" alt="欢迎页的电脑配对入口" width="210">
@@ -45,7 +45,7 @@
 npm ci
 npm run check
 npx playwright install --with-deps chromium
-PORT=5174 npm run test:ui
+PORT=5174 npm run test:ui:offline
 ```
 
 编译鸿蒙安装包还需要华为 Linux Command Line Tools、JDK 17、libGL 和 flock。准备好工具后运行以下命令。[工具链与真机调试](docs/device-demo.md)
@@ -57,7 +57,7 @@ python3 scripts/package-device.py --verify artifacts/happy-harmony-device-projec
 
 浏览器预览使用 `npm run dev`。真机工程位于 `harmony/`。协议代码位于 `client/src/`，本地构建会把所需资源写入 `harmony/entry/src/main/resources/rawfile/`。
 
-有 Happy CLI、tmux 和可用 Codex 登录的 Linux 环境可运行端到端测试。测试创建独立临时工作目录和 Happy 登录，实际调用 Codex 并检查它写入的文件。
+要复验真实引擎，请使用专用测试 VM 或系统用户、独立 Happy 账户和独立模型配额。准备 Happy CLI、tmux 和有效的测试账号后，以下命令会实际调用 Codex，在临时工作目录检查写入的文件。Claude Code、Antigravity 和从手机远程创建会话的步骤见[多引擎验收单](docs/weekly-device-e2e.md)。
 
 ```bash
 PORT=5174 HH_TERMINAL_LIVE=1 npx playwright test tests/ui/terminal-live.spec.js

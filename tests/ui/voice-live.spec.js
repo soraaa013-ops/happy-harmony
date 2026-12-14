@@ -12,7 +12,7 @@ import { listMachines, spawnSession, stopSession } from '../../client/src/machin
 const run = promisify(execFile);
 test.use({ launchOptions: { args: ['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required'] } });
 
-test('relay voice grant, WebRTC microphone call, mute and hang up', async ({ page, context, baseURL }) => {
+test('relay voice grant, WebRTC microphone call, mute and hang up', {tag:'@live'}, async ({ page, context, baseURL }) => {
   test.skip(process.env.HH_VOICE_LIVE !== '1', 'Uses demo account voice allowance and synthetic microphone audio');
   test.setTimeout(100000);
   const account = JSON.parse(await readFile('.demo/account.json','utf8'));

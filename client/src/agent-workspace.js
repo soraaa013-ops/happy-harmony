@@ -440,7 +440,8 @@ export function mountAgentWorkspace(host, agent) {
         }
         function poll() {
           clearTimeout(timer);
-          if(document.hidden || !panel.getClientRects().length || navigator.onLine===false){schedule();return;}
+          // A local Agent can remain reachable when the system reports no internet.
+          if(document.hidden || !panel.getClientRects().length){schedule();return;}
           void sync().catch(()=>{}).finally(schedule);
         }
         window.addEventListener('online',poll);

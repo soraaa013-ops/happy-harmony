@@ -22,7 +22,7 @@
 ## 从签名到上架
 
 1. 在 HarmonyOS 开发者中心进入“开发者管理 → ID、证书和 Profile → APP ID”，选择 HarmonyOS，创建或选中本人名下的应用，核对包名和设备类型。为正式发布申请证书和 Profile。[创建应用](https://developer.huawei.com/consumer/cn/doc/App/agc-help-create-app-0000002247955506/) · [项目签名操作](resume-release-setup.md)
-2. 取得备案号后，为大陆正式构建设置 `HAPPY_HARMONY_RELEASE_REGION=CN`、`HAPPY_HARMONY_APP_FILING_NUMBER` 及运营者、隐私、支持配置；将备案号变量设为本人获批的完整编号。运行 `npm run sign:release -- --check`，核对无误后运行 `npm run sign:release`。使用已签名的 `.app`，核对包名和版本；0.4.2 候选构建号为 1000005。[项目发行配置](commercial-release.md) · [发布包要求](https://developer.huawei.com/consumer/cn/doc/app/agc-help-release-app-prepare-0000002306311921)
+2. 取得备案号后，为大陆正式构建设置 `HAPPY_HARMONY_RELEASE_REGION=CN`、`HAPPY_HARMONY_APP_FILING_NUMBER` 及运营者、隐私、支持配置；将备案号变量设为本人获批的完整编号。运行 `npm run sign:release -- --check`，核对无误后运行 `npm run sign:release`。使用已签名的 `.app`，核对包名和版本；0.4.3 候选构建号为 1000006。[项目发行配置](commercial-release.md) · [发布包要求](https://developer.huawei.com/consumer/cn/doc/app/agc-help-release-app-prepare-0000002306311921)
 3. 用目标手机完成首次安装、同意或拒绝隐私政策、相机扫码、开发任务、审批、文件读写及冷启动。确认备案号链接与隐私渠道可打开，保存真机截图和复现步骤。可先用内部或邀请测试收集反馈。华为建议在公开发布前做这些验证。[手机验收](device-demo.md) · [华为上架自检表](https://developer.huawei.com/consumer/cn/doc/App/50170/)
 4. 在开发者中心进入“应用管理”，选中应用，进入“应用上架 → 版本信息”中的待发布版本。上传并选取已签名的 APP 包，选手机、中国大陆、免费；填写名称、简介、功能介绍、真实界面截图、分类、内容分级、隐私标签、AI 声明、版权和备案材料、审核账号和联系方式。核对审核环境在目标网络可用。[华为发布指引](https://developer.huawei.com/consumer/cn/doc/App/agc-help-release-app-guide-0000002287176372/) · [商店文案草稿](store-listing.md)
 5. 选择审核通过后立即上架或指定时间上架，提交后在待发布版本查看审核报告。若反馈资质或功能问题，按报告修正并重新提交。最终以该版本变为“已上架”且目标地区能下载安装为准。[发布指引](https://developer.huawei.com/consumer/cn/doc/App/agc-help-release-app-guide-0000002287176372/)

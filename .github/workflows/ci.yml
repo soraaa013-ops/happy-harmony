@@ -36,7 +36,9 @@ jobs:
       - name: Check the committed ArkWeb resources
         run: git diff --exit-code --stat -- harmony/entry/src/main/resources/rawfile
       - name: Test the optional purchase verifier
-        run: GO111MODULE=off go test ./scripts/iap
+        run: |
+          GO111MODULE=off go test ./scripts/iap
+          go test client/tailcat/live.go client/tailcat/live_test.go
       - name: Build and verify the DevEco source archive
         run: |
           python3 scripts/package-device.py
@@ -48,4 +50,4 @@ jobs:
           npm run store:assets
           python3 scripts/package-store.py --verify artifacts/happy-harmony-store-kit.zip
       - name: Run browser interaction tests
-        run: npm run test:ui -- --workers=2 --ignore-snapshots
+        run: npm run test:ui:offline -- --workers=2 --ignore-snapshots

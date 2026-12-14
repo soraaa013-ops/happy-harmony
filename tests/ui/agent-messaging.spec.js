@@ -136,6 +136,7 @@ test('频道消息向前分页、加密恢复待确认投递、原 ID 重试、�
   expect(reads.some(p=>p.includes('beforeSeq=2'))).toBe(true);
   const other=hub.getByRole('article').filter({hasText:'此前的讨论'});
   await other.getByText('消息操作').click();await expect(other.getByRole('button',{name:'编辑消息'})).toHaveCount(0);
+  await expect(other.locator('details pre')).toHaveCount(0);
   await hub.getByLabel('消息内容').fill('待确认的团队消息');
   await hub.getByText('提及成员',{exact:true}).click();await hub.getByRole('checkbox',{name:'小林'}).check();await btn('发送消息').click();
   await expect(btn('重试发送')).toBeEnabled();
@@ -153,6 +154,7 @@ test('频道消息向前分页、加密恢复待确认投递、原 ID 重试、�
   await expect(hub.getByText('消息已删除',{exact:true})).toBeVisible();
   expect(writes.filter(w=>w.p.endsWith('/messages/own')).map(w=>w.headers['if-match'])).toEqual(['msg-1','msg-concurrent','msg-2']);
   await other.getByText('消息操作').click();await other.getByRole('button',{name:'从此处标为未读'}).click();
+  await expect(hub.getByRole('heading',{name:'团队消息'})).toBeVisible();
   expect(writes.find(w=>w.p.endsWith('/unread')).data).toEqual({seq:2});
   expect(writes.some(w=>w.p.endsWith('/read') && w.data.seq===3)).toBe(true);
 });

@@ -21,3 +21,20 @@ test('server launcher keeps a relative Happy state directory independent of the 
     assert.equal((await stat(state)).mode & 0o777,0o700);
   } finally { await rm(scratch,{recursive:true,force:true}); }
 });
+
+test('multi-engine launcher selects the requested backend and rejects an unadvertised agy command',async()=>{
+  const scratch=await mkdtemp(path.join(os.tmpdir(),'hh-engine-'));
+  try {
+    const launcher=fileURLToPath(new URL('../scripts/start-engine.sh',import.meta.url));
+    const cli=path.join(scratch,'happy');
+    await writeFile(cli,'#!/bin/bash\nif [[ "$1" == --help ]]; then echo "$FAKE_HELP"; else printf "%s\\n" "$@"; fi\n',{mode:0o755});
+    const env={...process.env,HAPPY_HARMONY_CLI:cli,HAPPY_HARMONY_HOME:path.join(scratch,'state'),FAKE_HELP:'  happy agy   Start Antigravity'};
+    for (const engine of ['codex','claude','agy','gemini','openclaw']) {
+      const args=execFileSync(launcher,[engine,scratch],{env,encoding:'utf8'}).trimEnd().split('\n');
+      assert.deepEqual(args,engine==='claude'?['claude','--happy-starting-mode','remote']:[engine]);
+    }
+    for(const [engine,help] of [['agy','happy gemini'],['unknown','happy agy']]){
+      assert.throws(()=>execFileSync(launcher,[engine,scratch],{env:{...env,FAKE_HELP:help},stdio:'pipe'}),{status:2});
+    }
+  } finally {await rm(scratch,{recursive:true,force:true});}
+});

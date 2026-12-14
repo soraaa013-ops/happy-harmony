@@ -248,7 +248,7 @@ export function mountClassicUi($, getPicture) {
       for (const [id, target] of actions) $(id).hidden = target.hidden;
       $('classic-call').parentElement.hidden = call.hidden;
       const meta = session?.metadata || {};
-      const flavor = {codex:'Codex',claude:'Claude',gemini:'Gemini',openclaw:'OpenClaw'}[meta.flavor] || meta.flavor;
+      const flavor = {codex:'Codex',claude:'Claude',gemini:'Gemini',openclaw:'OpenClaw',agy:'Antigravity'}[meta.flavor] || meta.flavor;
       $('classic-model').textContent = [meta.modelMode || flavor || t('会话设置'),meta.effortLevel].filter(Boolean).join(' · ');
       $('classic-model').setAttribute('aria-label', t('会话设置') + ' · ' + $('classic-model').textContent);
       if (page?.hidden) close();

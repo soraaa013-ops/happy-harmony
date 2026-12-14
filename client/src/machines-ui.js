@@ -5,6 +5,7 @@ import { listMachines, spawnSession, resumeSession, stopSession, forkSource, for
 const agents = ['codex', 'claude', 'gemini', 'openclaw'];
 const codexModes = [['default','默认审批'],['read-only','只读'],['safe-yolo','工作区自动执行'],['yolo','完全访问']];
 const claudeModes = [['default','默认审批'],['acceptEdits','允许编辑'],['plan','计划'],['bypassPermissions','跳过审批']];
+const agyModes = [['default','默认审批'],['bypassPermissions','跳过审批']];
 
 export function mountMachines({ getClient, getSession, refresh, openSession, notice }) {
   const manager = document.createElement('details');
@@ -70,7 +71,8 @@ export function mountMachines({ getClient, getSession, refresh, openSession, not
     field('machine-info').textContent = machine ? [machine.locked ? '无法解密' : machine.active ? '在线' : '离线',meta.platform,meta.happyCliVersion,meta.host].filter(Boolean).join(' · ') : '尚未发现机器。请在服务器启动 Happy。';
     field('name').value = meta.displayName || '';
     const available = agents.filter(a => !meta.cliAvailability || meta.cliAvailability[a] === true);
-    field('agent').replaceChildren(...available.map(s => new Option(s, s)));
+    if (meta.cliAvailability?.agy === true) available.push('agy');
+    field('agent').replaceChildren(...available.map(s => new Option(s === 'agy' ? 'Antigravity' : s, s)));
     displayRig();
     controls();
   }
@@ -197,7 +199,9 @@ export function mountMachines({ getClient, getSession, refresh, openSession, not
     field('model').value = metadata.modelMode || '';
     field('effort').value = metadata.effortLevel || '';
     panel.querySelector('#hh-machine-models').replaceChildren(...(Array.isArray(metadata.models) ? metadata.models : []).filter(m => typeof m.code === 'string').map(m => new Option(m.value || m.code,m.code)));
-    const modes = metadata.flavor === 'codex' ? codexModes : claudeModes;
+    let modes = claudeModes;
+    if (metadata.flavor === 'codex') modes = codexModes;
+    if (metadata.flavor === 'agy') modes = agyModes;
     field('mode').replaceChildren(new Option('跟随服务器',''), ...modes.map(([value,label]) => new Option(label,value)));
     if (metadata.permissionMode && !modes.some(([key]) => key === metadata.permissionMode)) {
       field('mode').add(new Option(metadata.permissionMode,metadata.permissionMode));

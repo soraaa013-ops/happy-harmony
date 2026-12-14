@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 const run = promisify(execFile);
-test('real relay pairing and Codex reply on mobile viewport', async ({ page }) => {
+test('real relay pairing and Codex reply on mobile viewport', {tag:'@live'}, async ({ page }) => {
   test.skip(process.env.HH_LIVE !== '1', 'Opt-in: requires demo:init and demo:start; sends a real Codex prompt');
   test.setTimeout(150000);
   await page.setViewportSize({ width: 390, height: 844 });

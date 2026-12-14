@@ -4,6 +4,8 @@
 
 本版覆盖经典 Happy CLI 和新版 Happy Agent。各项功能的实测结果和剩余差距见[功能对照](mobile-parity.md)。
 
+使用 Claude Code、Antigravity 或从手机切换引擎时，按本周逐引擎核对。[多引擎真机验收与发布交接](weekly-device-e2e.md)
+
 ## 安装到手机
 
 工程兼容 HarmonyOS API 12 及以上。用 USB 安装时，准备一台安装 DevEco Studio 的电脑、USB 数据线和华为开发者账号。

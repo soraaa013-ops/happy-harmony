@@ -126,9 +126,12 @@ test('发行配置在浏览器也要求同意并展示对应的权利渠道，�
 test('支持摘要只包含版本、平台、语言和网络状态',async({page})=>{
   await page.goto('/#settings');
   await page.locator('#profile-screen [data-go=privacy]').click();
-  await page.getByRole('button',{name:'复制诊断摘要'}).click();
   const language=await page.locator('html').getAttribute('lang');
-  await expect(page.getByLabel('诊断摘要')).toHaveValue(
-    ['Happy Harmony 0.4.2 (1000005)','客户端 浏览器','界面语言 '+language,'网络 在线'].join('\n')
-  );
+  for (const online of [false,true]) {
+    await page.evaluate(value=>Object.defineProperty(navigator,'onLine',{configurable:true,value}),online);
+    await page.getByRole('button',{name:'复制诊断摘要'}).click();
+    await expect(page.getByLabel('诊断摘要')).toHaveValue(
+      ['Happy Harmony 0.4.3 (1000006)','客户端 浏览器','界面语言 '+language,online?'网络 在线':'网络 离线'].join('\n')
+    );
+  }
 });

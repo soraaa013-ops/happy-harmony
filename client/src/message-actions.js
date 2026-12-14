@@ -32,7 +32,10 @@ export function messageActions(text, raw, timestamp, shareText = text) {
     };
     actions.append(share);
   }
-  const details=document.createElement('pre');
-  actions.ontoggle=()=>{details.textContent=actions.open?JSON.stringify(raw,null,2):'';};
-  actions.append(details); return actions;
+  if (raw != null) {
+    const details=document.createElement('pre');
+    actions.ontoggle=()=>{details.textContent=actions.open?JSON.stringify(raw,null,2):'';};
+    actions.append(details);
+  }
+  return actions;
 }
